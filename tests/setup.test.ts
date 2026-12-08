@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
-import {
-  markHydrationComplete,
-  resetHydrationState,
-  needsHydration,
-} from "../setup/helpers.mjs";
+import { markHydrationComplete, resetHydrationState, needsHydration } from "../setup/helpers.mjs";
 
 describe("setup helpers", () => {
   beforeEach(() => {

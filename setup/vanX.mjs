@@ -1,14 +1,5 @@
 // setup/vanX.mjs
-import {
-  calc,
-  compact,
-  list,
-  noreactive,
-  raw,
-  reactive,
-  replace,
-  stateFields,
-} from "vanjs-ext";
+import { calc, compact, list, noreactive, raw, reactive, replace, stateFields } from "vanjs-ext";
 
 // Create the namespace object first
 const vanX = {
@@ -27,4 +18,3 @@ export { calc, compact, list, noreactive, raw, reactive, replace, stateFields };
 
 // Export as default
 export { vanX as default };
-export {};

@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
-import { Route, Router, routerState, routes, setRouterState, lazy } from "@vanjs/router";
+import { Route, Router, routerState, routes, setRouterState } from "@vanjs/router";
+import { Title, Meta } from "@vanjs/meta";
 
 /** Simulate the plugin-generated lazy component with layouts + leaf */
 const lazyWithLayouts = (
@@ -82,18 +83,12 @@ describe(`Test SPA router`, () => {
 
     Route({
       path: "/",
-      component: lazyWithLayouts(
-        [{ path: "/layout/root", component: RootLayout }],
-        HomePage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/root", component: RootLayout }], HomePage),
     });
 
     Route({
       path: "/about",
-      component: lazyWithLayouts(
-        [{ path: "/layout/root", component: RootLayout }],
-        AboutPage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/root", component: RootLayout }], AboutPage),
     });
 
     setRouterState("/");
@@ -147,18 +142,12 @@ describe(`Test SPA router`, () => {
 
     Route({
       path: "/admin",
-      component: lazyWithLayouts(
-        [{ path: "/layout/admin", component: AdminLayout }],
-        AdminPage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/admin", component: AdminLayout }], AdminPage),
     });
 
     Route({
       path: "/user",
-      component: lazyWithLayouts(
-        [{ path: "/layout/user", component: UserLayout }],
-        UserPage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/user", component: UserLayout }], UserPage),
     });
 
     setRouterState("/admin");
@@ -227,10 +216,7 @@ describe(`Test SPA router`, () => {
 
     Route({
       path: "/c",
-      component: lazyWithLayouts(
-        [{ path: "/layout/outer", component: OuterLayout }],
-        PageC,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/outer", component: OuterLayout }], PageC),
     });
 
     // Start with nested layouts
@@ -277,10 +263,7 @@ describe(`Test SPA router`, () => {
 
     Route({
       path: "/",
-      component: lazyWithLayouts(
-        [{ path: "/layout/root", component: RootLayout }],
-        HomePage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/root", component: RootLayout }], HomePage),
     });
 
     Route({
@@ -328,10 +311,7 @@ describe(`Test SPA router`, () => {
 
     Route({
       path: "/about",
-      component: lazyWithLayouts(
-        [{ path: "/layout/root", component: RootLayout }],
-        AboutPage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/root", component: RootLayout }], AboutPage),
     });
 
     // Start with non-layout
@@ -409,5 +389,29 @@ describe(`Test SPA router`, () => {
     setRouterState("/slow");
     await new Promise((res) => setTimeout(res, 30));
     expect(document.body.innerText).to.contain("Slow Page");
+  });
+
+  test(`Test page Title/Meta applied to document.head on SPA render`, async () => {
+    routes.length = 0;
+    document.head.innerHTML = "<title>Default</title>";
+
+    Route({
+      path: "/",
+      component: () => {
+        const { div, h1 } = van.tags;
+        Title("SPA Home Title");
+        Meta({ name: "description", content: "SPA home description" });
+        return div(h1("Titled Home"));
+      },
+    });
+
+    setRouterState("/");
+    van.add(document.body, Router());
+    await new Promise((res) => setTimeout(res, 30));
+
+    expect(document.body.innerText).to.contain("Titled Home");
+    expect(document.title).to.equal("SPA Home Title");
+    const desc = document.head.querySelector('meta[name="description"]');
+    expect(desc?.getAttribute("content")).to.equal("SPA home description");
   });
 });

@@ -27,22 +27,21 @@ const updateHead = () => {
 
 /**
  * Resolve component children from a module
- * @param {ComponentModule | Element | Element[] | any} module
+ * @param {ComponentModule | Element | Element[]} module
  * @returns {VanNode[]}
  */
 export const resolveChildren = (module) => {
   const isElement = typeof Element !== "undefined" && module instanceof Element;
-  const cp = (Array.isArray(module) || isElement)
-    ? module
-    : typeof module.component === "function"
-    ? module.component()
-    : module.component;
+  const cp =
+    Array.isArray(module) || isElement
+      ? module
+      : typeof module.component === "function"
+        ? module.component()
+        : module.component;
   // JSX Fragments return their children array directly, so a component
   // returning [<>...</>] produces [[...]] (nested). flatten() ensures
   // callers always receive a flat list of DOM nodes.
-  const raw = cp
-    ? Array.from(unwrap(cp).children)
-    : /* istanbul ignore next */ [];
+  const raw = cp ? Array.from(unwrap(cp).children) : /* istanbul ignore next */ [];
   return raw.flat();
 };
 
@@ -72,8 +71,10 @@ export const isCurrentPage = (pageName) => {
   const href = getValue(pageName);
   const url = new URL(href, "http://localhost:5173");
   // console.log({ href }, routerState.searchParams, url.searchParams.toString())
-  return routerState.pathname === url.pathname &&
-    routerState.searchParams === url.searchParams.toString();
+  return (
+    routerState.pathname === url.pathname &&
+    routerState.searchParams === url.searchParams.toString()
+  );
 };
 
 /**
@@ -86,8 +87,10 @@ export const isCurrentLocation = (pageName) => {
   const searchParams = new URLSearchParams(routerState.searchParams);
   const pathname = routerState.pathname;
   const url = new URL(href, "http://localhost:5173");
-  return url.pathname !== "/" && pathname.includes(url.pathname) ||
-    pathname === url.pathname && searchParams.size > 0;
+  return (
+    (url.pathname !== "/" && pathname.includes(url.pathname)) ||
+    (pathname === url.pathname && searchParams.size > 0)
+  );
 };
 
 /**
@@ -98,8 +101,7 @@ export const isCurrentLocation = (pageName) => {
 export const isLazyComponent = (component) => {
   if (typeof component !== "function") return false;
   // @ts-expect-error - this property is optional and on purpose
-  return component?.isLazy === true ||
-    component.constructor.name.includes("AsyncFunction");
+  return component?.isLazy === true || component.constructor.name.includes("AsyncFunction");
 };
 
 /**
@@ -120,10 +122,12 @@ export const executeLifecycle = async (route) => {
     const cacheKey = getCacheKey();
 
     if (preload) await preload(route.params);
-    if (!data && load && !dataCache.has(pathname, cacheKey)) {
-      data = await load(route.params);
-    } else if (load && dataCache.has(pathname, cacheKey)) {
-      dataCache.touch(pathname);
+    if (load) {
+      if (dataCache.has(pathname, cacheKey)) {
+        dataCache.touch(pathname);
+      } else {
+        data = await load(route.params);
+      }
     }
     if (data) {
       dataCache.set(pathname, cacheKey, {
@@ -176,7 +180,7 @@ export const executeModule = async (route, wrapper, ssr) => {
 
 /**
  * Convenience hook to get the current route's cached data.
- * @returns {any | undefined}
+ * @returns {unknown}
  */
 export const useRouteData = () => {
   const key = getCacheKey();
@@ -210,62 +214,3 @@ export const navigate = (path, options = {}) => {
     console.error("Direct navigation is not supported on server");
   }
 };
-
-/**
- * Client only reload utility
- * WORK IN PROGRESS
- * @param {boolean} forceFetch - Force fetch from server
- * @returns {void}
- */
-// export const reload = (forceFetch = false) => {
-//   if (!isServer) {
-//     // Client-side reload
-//     if (forceFetch) {
-//       window.location.reload();
-//     } else {
-//       // Soft reload - just update router state
-//       const { pathname, search } = window.location;
-//       setRouterState(pathname, search);
-//     }
-//   } else {
-//     // Server-side reload - throw error
-//     console.error("Reload is not supported on server");
-//   }
-// };
-
-/**
- * Isomorphic redirect utility
- * WORK IN PROGRESS
- * @param {string} path - The path to redirect to
- * @param {object} options - Redirect options
- * @param {number} options.status - HTTP status code (server-side only)
- * @param {boolean} options.replace - Whether to replace current history entry (client-side only)
- * @returns {void}
- */
-// export const redirect = (path, options = {}) => {
-//   const { status = 302, replace = true } = options;
-
-//   if (!isServer) {
-//     // Client-side redirect
-//     navigate(path, { replace });
-//   } else {
-//     // Server-side redirect
-//     const error = new Error(`Redirect to ${path}`);
-//     error.status = status;
-//     error.location = path;
-//     throw error;
-//   }
-// };
-
-// Utility to handle server-side redirects in your server entry point
-// export const handleServerRedirect = (error, res) => {
-//   if (error.location && error.status) {
-//     res.writeHead(error.status, {
-//       Location: error.location,
-//       "Content-Type": "text/plain",
-//     });
-//     res.end(`Redirecting to ${error.location}...`);
-//     return true;
-//   }
-//   return false;
-// };

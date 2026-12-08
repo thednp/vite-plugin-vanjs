@@ -1,9 +1,5 @@
-/// <reference path="global.d.ts" />
-
-import type {
-  Element as VElement,
-  TagFunc as IsoTagFunc,
-} from "mini-van-plate/van-plate";
+import "./global.d.ts";
+import type { Element as VElement, TagFunc as IsoTagFunc } from "mini-van-plate/van-plate";
 import type {
   ChildDom,
   Primitive,
@@ -22,10 +18,7 @@ type DOMElement<T extends keyof HTMLElementTagNameMap = "div"> =
   | Node
   | HTMLElementTagNameMap[T];
 
-export type VanElement =
-  | DOMElement
-  | VElement
-  | PrimitiveChild;
+export type VanElement = DOMElement | VElement | PrimitiveChild;
 export type VanNode =
   | VanElement
   | VanElement[]
@@ -35,39 +28,28 @@ export type VanNode =
 
 type ComponentProps1<T> = Props & PropsWithKnownKeys<T>;
 
-type ComponentProps<K extends keyof HTMLElementTagNameMap> =
-  & Props
-  & PropsWithKnownKeys<HTMLElementTagNameMap[K]>;
+type ComponentProps<K extends keyof HTMLElementTagNameMap> = Props &
+  PropsWithKnownKeys<HTMLElementTagNameMap[K]>;
 
 export type VanComponent<
   K extends keyof HTMLElementTagNameMap = "div",
-  O extends (Record<string, PropValueOrDerived> | undefined) = undefined,
+  O extends Record<string, PropValueOrDerived> | undefined = undefined,
 > = {
   (
-    props?: O extends object ? ComponentProps<K> & Partial<O>
-      : ComponentProps<K>,
+    props?: O extends object ? ComponentProps<K> & Partial<O> : ComponentProps<K>,
     ...children: ChildDom[]
   ): HTMLElementTagNameMap[K];
 };
 
 // router.mjs
-export const Router:
-  & VanComponent<"main">
-  & JSX.Component<"main">;
-export const FileSystemRouter:
-  & VanComponent<"main">
-  & JSX.Component<"main">;
+export const Router: VanComponent<"main"> & JSX.Component<"main">;
+export const FileSystemRouter: VanComponent<"main"> & JSX.Component<"main">;
 
 // a.mjs
-export const A:
-  & VanComponent<"a">
-  & JSX.Component<"a">;
+export const A: VanComponent<"a"> & JSX.Component<"a">;
 
 // helpers.mjs
-export const navigate: (
-  href: string,
-  options?: { replace?: boolean },
-) => void;
+export const navigate: (href: string, options?: { replace?: boolean }) => void;
 
 export const reload: () => void;
 
@@ -88,10 +70,13 @@ export const isCurrentLocation: (pageName: string) => boolean;
 export const isLazyComponent: (component: unknown) => boolean;
 
 export const executeLifecycle: (
-  route: RouteEntry | {
-    preload?: (params?: Record<string, unknown>) => unknown;
-    load?: (params?: Record<string, string>) => Promise<unknown>;
-  } | null,
+  route:
+    | RouteEntry
+    | {
+        preload?: (params?: Record<string, unknown>) => unknown;
+        load?: (params?: Record<string, string>) => Promise<unknown>;
+      }
+    | null,
 ) => Promise<boolean>;
 
 /**
@@ -111,11 +96,7 @@ export const executeModule: (
  * Resolve the children of a component module, an element or an array of elements.
  */
 export const resolveChildren: (
-  module:
-    | ComponentModule
-    | VanElement
-    | VanElement[]
-    | { component?: ComponentFn | VanElement },
+  module: ComponentModule | VanElement | VanElement[] | { component?: ComponentFn | VanElement },
 ) => VanNode[];
 
 export const useRouteData: <T>() => T | undefined;
@@ -123,10 +104,7 @@ export const useRouteData: <T>() => T | undefined;
 export const matchRoute: (path: string) => RouteEntry | null;
 
 // extractParams.mjs
-export const extractParams: (
-  pattern: string,
-  path: string,
-) => Record<string, string> | null;
+export const extractParams: (pattern: string, path: string) => Record<string, string> | null;
 
 // routes.mjs
 export type RouteEntry = {
@@ -144,11 +122,7 @@ export const lazy: (importFn: ImportFn) => () => Promise<ComponentModule>;
 export type RouteProps = {
   path: string;
   params?: Record<string, string>;
-  component:
-    | (() => DOMElement)
-    | VanComponent
-    | ComponentFn
-    | (() => Promise<ComponentModule>);
+  component: (() => DOMElement) | VanComponent | ComponentFn | (() => Promise<ComponentModule>);
   preload?: (params?: Record<string, string>) => unknown;
   load?: (params?: Record<string, string>) => Promise<unknown>;
 };
@@ -176,6 +150,11 @@ export const routerState: {
   searchParams: RouterState["searchParams"];
   params?: RouterState["params"];
   loading: RouterState["loading"];
+  /**
+   * Non-reactive mirror of the state — reads via `rawVal` never create
+   * subscriptions; writes sync the underlying state without triggering derives.
+   */
+  _oldVal: RouterState;
 };
 
 export const setRouterState: (
@@ -184,7 +163,7 @@ export const setRouterState: (
   params?: Record<string, string>,
 ) => void;
 
-export const microStore: <T extends Record<string, unknown>>(init: T) => T;
+export const microStore: <T extends Record<string, unknown>>(init: T) => T & { _oldVal: T };
 
 // routeCache.mjs
 export const cacheRoute: (key: ImportFn, value: ComponentModule) => void;
@@ -205,11 +184,7 @@ export const unwrap: (
     | ComponentFn
     | ReturnType<IsoTagFunc>
     | ReturnType<IsoTagFunc>[]
-    | (() =>
-      | ReturnType<IsoTagFunc>
-      | ReturnType<IsoTagFunc>[]
-      | VanNode
-      | VanNode[]),
+    | (() => ReturnType<IsoTagFunc> | ReturnType<IsoTagFunc>[] | VanNode | VanNode[]),
   ...children: VanNode[]
 ) => UnwrapResult;
 

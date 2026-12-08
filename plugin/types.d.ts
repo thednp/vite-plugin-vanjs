@@ -14,16 +14,7 @@ export type VanJSPluginOptions = {
   excludeRoutesProd?: string[]; // excluded in production only
 };
 
-/**
- * The plugin context members the plugin reads from `this`.
- */
-export type VitePluginContext = {
-  meta?: { viteVersion?: string };
-};
-
-export type VitePluginVan = (
-  config?: VanJSPluginOptions,
-) => Plugin;
+export type VitePluginVan = (config?: VanJSPluginOptions) => Plugin;
 
 declare const VitePluginVanJS: VitePluginVan;
 export default VitePluginVanJS;

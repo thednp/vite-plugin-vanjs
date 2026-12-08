@@ -1,12 +1,7 @@
 // router/a.mjs
 import van from "vanjs-core";
 import { matchRoute } from "./matchRoute.mjs";
-import {
-  getValue,
-  isCurrentLocation,
-  isCurrentPage,
-  navigate,
-} from "./helpers.mjs";
+import { getValue, isCurrentLocation, isCurrentPage, navigate } from "./helpers.mjs";
 
 /** @typedef {typeof import("./types").A} A */
 
@@ -20,7 +15,7 @@ export const A = (
 ) => {
   /* istanbul ignore next - try again later */
   const props = Object.fromEntries(
-    Object.entries(rest || {}).filter(([_, val]) => val !== undefined),
+    Object.entries(rest || {}).filter(([, val]) => val !== undefined),
   );
 
   const preloaded = van.state(false);
@@ -51,7 +46,7 @@ export const A = (
       }
       /* istanbul ignore else */
       if (route?.component && !preloaded.val) {
-        route.component();
+        void route.component();
         preloaded.val = true;
       }
     },

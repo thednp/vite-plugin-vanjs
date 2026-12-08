@@ -1,4 +1,4 @@
-/// <reference path="global.d.ts" />
+import "./global.d.ts";
 import type { Element as VanElement, TagFunc } from "mini-van-plate/van-plate";
 import { ResolvedConfig } from "vite";
 
@@ -9,17 +9,9 @@ import { ResolvedConfig } from "vite";
  * @param manifest the vite manifest
  * @returns HTML string
  */
-export const renderPreloadLinks: (
-  files: string[],
-  manifest: Record<string, string[]>,
-) => string;
+export const renderPreloadLinks: (files: string[], manifest: Record<string, string[]>) => string;
 
-type ValidVanNode =
-  | boolean
-  | number
-  | string
-  | VanElement
-  | TagFunc;
+type ValidVanNode = boolean | number | string | VanElement | TagFunc;
 
 type VComponent = () => HTMLElement | ValidVanNode | ValidVanNode[];
 export type Source =
@@ -75,10 +67,7 @@ export const findLayouts: (
 /**
  * Identify all files in a folder.
  */
-export const globFiles: (
-  dir: string,
-  extensions: string[],
-) => Promise<Array<string>>;
+export const globFiles: (dir: string, extensions: string[]) => Promise<Array<string>>;
 
 /**
  * Scan routes directory and generate routes.
@@ -86,9 +75,7 @@ export const globFiles: (
 export const scanRoutes: (
   config: ResolvedConfig,
   pluginConfig: PluginConfig,
-) => Promise<
-  Array<{ path: string; routePath: string }>
->;
+) => Promise<Array<{ path: string; routePath: string }>>;
 
 /**
  * Process routes and identify their layouts

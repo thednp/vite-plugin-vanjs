@@ -25,7 +25,7 @@ export const Route = (routeProps) => {
       Promise.resolve({
         Page: component,
         route: { preload, load },
-      })
+      }),
     );
     routes.push({ ...rest, path, preload, load, component: wrappedComponent });
     return;

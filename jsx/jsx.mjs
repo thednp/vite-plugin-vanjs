@@ -14,9 +14,7 @@ import { namespaceElements } from "./ns.mjs";
  */
 export const jsx = (jsxTag, { children, ref, style, ...rest }) => {
   // Filter props with undefined values
-  const props = Object.fromEntries(
-    Object.entries(rest).filter(([_, val]) => val !== undefined),
-  );
+  const props = Object.fromEntries(Object.entries(rest).filter(([, val]) => val !== undefined));
 
   if (typeof jsxTag === "string") {
     const ns = namespaceElements[jsxTag];
@@ -56,9 +54,7 @@ export const jsx = (jsxTag, { children, ref, style, ...rest }) => {
       }
 
       if (typeof value === "object" && "val" in value) {
-        van.derive(() =>
-          setAttributeNS(attrNamespace, newElement, k, value.val)
-        );
+        van.derive(() => setAttributeNS(attrNamespace, newElement, k, value.val));
         continue;
       }
 

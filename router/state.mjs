@@ -51,8 +51,7 @@ const defineProxy = (key, value, target, oldVal) => {
   };
   stateObj.val = value;
 
-  const hasOwnRawVal = Object.getOwnPropertyDescriptor(stateObj, "rawVal")
-    ?.writable;
+  const hasOwnRawVal = Object.getOwnPropertyDescriptor(stateObj, "rawVal")?.writable;
 
   Object.defineProperties(target, {
     [STATE_PROXY]: proxyProps,
@@ -86,7 +85,9 @@ export function microStore(init) {
   /** @type {Record<string, unknown>} */
   const oldVal = {};
   for (const [prop, value] of Object.entries(init)) {
-    const isPlainObject = value && typeof value === "object" &&
+    const isPlainObject =
+      value &&
+      typeof value === "object" &&
       !Array.isArray(value) &&
       Object.getPrototypeOf(value) === Object.prototype;
 
@@ -124,12 +125,10 @@ export const routerState = microStore({
 /**
  * @type {typeof import("./types.d.ts").setRouterState}
  */
-export const setRouterState = (path, search = undefined, params = {}) => {
+export const setRouterState = (path, search, params = {}) => {
   const [pathname, searchPart] = fixRouteUrl(path).split("?");
   routerState.pathname = pathname;
   routerState.searchParams = normalizeSearch(search || searchPart || "");
-  Object.keys(routerState.params).forEach((key) =>
-    delete routerState.params[key]
-  );
+  Object.keys(routerState.params).forEach((key) => delete routerState.params[key]);
   Object.assign(routerState.params, params);
 };

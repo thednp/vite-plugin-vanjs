@@ -18,14 +18,16 @@ export function resetHydrationState() {
 /** @type {(props: Record<string, unknown>) => boolean} */
 export function needsHydration(props) {
   if (hydrationComplete) return false;
-  return props && (
-    Object.keys(props).some((k) => k.startsWith("on")) || // has events
-    Object.entries(props).some(([k, v]) =>
-      v && typeof v === "object" && (
-        "val" in v || k === "style" && Object.values(v).some((sv) =>
-            sv && typeof sv === "object" && "val" in sv
-          )
-      )
-    ) // has state
+  return (
+    props &&
+    (Object.keys(props).some((k) => k.startsWith("on")) || // has events
+      Object.entries(props).some(
+        ([k, v]) =>
+          v &&
+          typeof v === "object" &&
+          ("val" in v ||
+            (k === "style" &&
+              Object.values(v).some((sv) => sv && typeof sv === "object" && "val" in sv))),
+      )) // has state
   );
 }

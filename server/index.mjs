@@ -6,9 +6,7 @@ export * from "../plugin/helpers.mjs";
  * @type {typeof import("./types.d.ts").renderToString}
  */
 export const renderToString = async (inputSource) => {
-  const source = typeof inputSource === "function"
-    ? inputSource()
-    : inputSource;
+  const source = typeof inputSource === "function" ? inputSource() : inputSource;
 
   if (typeof source === "number") {
     return String(source);
@@ -20,7 +18,9 @@ export const renderToString = async (inputSource) => {
     return String(source);
   }
   if (
-    source && typeof source === "object" && "render" in source &&
+    source &&
+    typeof source === "object" &&
+    "render" in source &&
     typeof source.render === "function"
   ) {
     return source.render();
@@ -40,7 +40,8 @@ export const renderToString = async (inputSource) => {
   // return String(source)
   // no source provided
   // @ts-ignore - this is server side code
-  console.warn("Render error! Source not recognized: " + source);
+  // oxlint-disable-next-line no-base-to-string
+  console.warn("Render error! Source not recognized: " + String(source));
   return "";
 };
 
@@ -83,11 +84,7 @@ export function renderPreloadLinks(modules, manifest) {
   // First pass: collect all assets from ignored paths
   Object.entries(manifest).forEach(([id, files]) => {
     // istanbul ignore else - don't pre-render routes, layouts and JSX stuff
-    if (
-      ["src/pages", "src/routes", "vite-plugin-vanjs/"].some((l) =>
-        id.includes(l)
-      )
-    ) {
+    if (["src/pages", "src/routes", "vite-plugin-vanjs/"].some((l) => id.includes(l))) {
       files.forEach((asset) => ignoredAssets.add(asset));
     }
   });

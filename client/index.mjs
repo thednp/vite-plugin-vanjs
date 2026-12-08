@@ -26,23 +26,17 @@ export const setAttribute = (element, key, value) => {
  */
 export const setAttributeNS = (ns, element, key, value) => {
   // Infer namespace from element if ns is null
-  const elementNS = ns || element.namespaceURI ||
-    /* istanbul ignore next - this is a required fallback */ null;
+  const elementNS =
+    ns || element.namespaceURI || /* istanbul ignore next - this is a required fallback */ null;
 
-  // Map attributes to specific namespaces
-  const attrNamespaces = {
-    "xlink:": "http://www.w3.org/1999/xlink", // XLink attributes (e.g., xlink:href)
-    "xml:": "http://www.w3.org/XML/1998/namespace", // XML attributes (e.g., xml:lang)
-    "xsi:": "http://www.w3.org/2001/XMLSchema-instance", // XML Schema Instance (e.g., xsi:schemaLocation)
-  };
-
-  // Determine attribute namespace
+  // Determine attribute namespace — direct prefix checks avoid object iteration
   let attrNS = elementNS;
-  for (const [prefix, uri] of Object.entries(attrNamespaces)) {
-    if (key.startsWith(prefix)) {
-      attrNS = uri;
-      break;
-    }
+  if (key.startsWith("xlink:")) {
+    attrNS = "http://www.w3.org/1999/xlink";
+  } else if (key.startsWith("xml:")) {
+    attrNS = "http://www.w3.org/XML/1998/namespace";
+  } else if (key.startsWith("xsi:")) {
+    attrNS = "http://www.w3.org/2001/XMLSchema-instance";
   }
 
   if (value == null || value === false || value === "" || value === undefined) {
@@ -58,7 +52,7 @@ export const setAttributeNS = (ns, element, key, value) => {
         // istanbul ignore next - case may not be covered by happy-dom?
         element.removeAttribute(key.replace(/^[^:]+:/, ""));
       }
-    } catch (_e) {
+    } catch {
       // Silent fail: attribute may not exist
     }
   } else {
@@ -66,12 +60,26 @@ export const setAttributeNS = (ns, element, key, value) => {
     const attr = value === true ? key.replace(/^[^:]+:/, "") : String(value);
     try {
       element.setAttributeNS(attrNS, key, attr);
-    } catch (_e) {
+    } catch {
       // Fallback to non-namespaced set
       // istanbul ignore next - case may not be covered by happy-dom?
       element.setAttribute(key, attr);
     }
   }
+};
+
+/** Cache for camelCase → kebab-case style key conversion */
+const kebabCache = new Map();
+const toKebab = (key) => {
+  let cached = kebabCache.get(key);
+  if (cached === undefined) {
+    cached = key
+      .split(/(?=[A-Z])/)
+      .join("-")
+      .toLowerCase();
+    kebabCache.set(key, cached);
+  }
+  return cached;
 };
 
 /**
@@ -82,17 +90,17 @@ export const styleToString = (style) => {
   return typeof style === "string"
     ? style
     : typeof style === "object"
-    ? Object.entries(style).reduce((acc, [key, value]) =>
-      acc +
-      key
-        .split(/(?=[A-Z])/)
-        .join("-")
-        .toLowerCase() +
-      ":" +
-      // allow state values in style object
-      (typeof value === "object" && "val" in value ? value.val : value) +
-      ";", "")
-    : /* istanbul ignore next */ "";
+      ? Object.entries(style).reduce(
+          (acc, [key, value]) =>
+            acc +
+            toKebab(key) +
+            ":" +
+            // allow state values in style object
+            (typeof value === "object" && "val" in value ? value.val : value) +
+            ";",
+          "",
+        )
+      : /* istanbul ignore next */ "";
 };
 
 /** @type {(el1: HTMLElement, el2: HTMLElement | HTMLElement[], deep?: boolean) => boolean} */
@@ -110,11 +118,11 @@ export function elementsMatch(el1, el2, deep) {
 
   // Filter empty text nodes — SSR omits them, client creates Text("")
   // from function children returning ""
-  const cn1 = Array.from(el1.childNodes).filter((n) =>
-    n.nodeType !== 3 || /* istanbul ignore next */ n.textContent !== ""
+  const cn1 = Array.from(el1.childNodes).filter(
+    (n) => n.nodeType !== 3 || /* istanbul ignore next */ n.textContent !== "",
   );
-  const cn2 = Array.from(el2.childNodes).filter((n) =>
-    n.nodeType !== 3 || /* istanbul ignore next */ n.textContent !== ""
+  const cn2 = Array.from(el2.childNodes).filter(
+    (n) => n.nodeType !== 3 || /* istanbul ignore next */ n.textContent !== "",
   );
 
   // istanbul ignore else
@@ -123,9 +131,10 @@ export function elementsMatch(el1, el2, deep) {
   }
 
   // Only recurse if necessary (has childNodes with data-hk)
-  const hasHydratedChildren = cn1.some((child) =>
-    child instanceof HTMLElement &&
-    (child.hasAttribute("data-hk") || child.querySelector("[data-hk]"))
+  const hasHydratedChildren = cn1.some(
+    (child) =>
+      child instanceof HTMLElement &&
+      (child.hasAttribute("data-hk") || child.querySelector("[data-hk]")),
   );
 
   // istanbul ignore next
@@ -135,9 +144,7 @@ export function elementsMatch(el1, el2, deep) {
 
   // Only recurse if opted in
   // istanbul ignore next
-  return deep
-    ? cn1.every((child, idx) => elementsMatch(child, cn2[idx]))
-    : true;
+  return deep ? cn1.every((child, idx) => elementsMatch(child, cn2[idx])) : true;
 }
 
 function createHydrationContext() {
@@ -149,9 +156,7 @@ function createHydrationContext() {
    * @returns {ChildNode[]}
    */
   const significantChildren = (el) =>
-    Array.from(el.childNodes).filter((n) =>
-      n.nodeType !== 3 || n.textContent !== ""
-    );
+    Array.from(el.childNodes).filter((n) => n.nodeType !== 3 || n.textContent !== "");
 
   /**
    * Whether an element carries a hydration key
@@ -169,9 +174,7 @@ function createHydrationContext() {
     // istanbul ignore if - the diffed root is always an Element
     if (!(root instanceof Element)) return;
     if (root.hasAttribute("data-hk")) root.removeAttribute("data-hk");
-    root.querySelectorAll("[data-hk]").forEach((el) =>
-      el.removeAttribute("data-hk")
-    );
+    root.querySelectorAll("[data-hk]").forEach((el) => el.removeAttribute("data-hk"));
   }
 
   /**
@@ -183,19 +186,19 @@ function createHydrationContext() {
    */
   function nodesPairable(oldN, newN) {
     if (oldN.nodeType === 3 || newN.nodeType === 3) {
-      return oldN.nodeType === newN.nodeType &&
-        oldN.textContent === newN.textContent;
+      return oldN.nodeType === newN.nodeType && oldN.textContent === newN.textContent;
     }
     if (oldN.nodeType === 8 || newN.nodeType === 8) {
-      return oldN.nodeType === newN.nodeType &&
-        oldN.textContent === newN.textContent;
+      return oldN.nodeType === newN.nodeType && oldN.textContent === newN.textContent;
     }
     if (!(oldN instanceof Element) || !(newN instanceof Element)) {
       return false;
     }
-    return oldN.tagName === newN.tagName &&
+    return (
+      oldN.tagName === newN.tagName &&
       (oldN.id || "") === (newN.id || "") &&
-      String(oldN.className || "") === String(newN.className || "");
+      String(oldN.className || "") === String(newN.className || "")
+    );
   }
 
   /**
@@ -284,7 +287,7 @@ function createHydrationContext() {
  */
 export const hydrate = (target, content) => {
   if (content instanceof Promise) {
-    content.then((res) => {
+    void content.then((res) => {
       hydrate(target, res);
     });
     return target;
@@ -307,11 +310,14 @@ export const hydrate = (target, content) => {
     }
 
     // Replace all tags uniformly - styles/scripts are handled via imports
-    newChildren.forEach((newChild) => {
+    // Build a key→element map once instead of O(n×m) find per new child
+    const existingByKey = new Map();
+    for (const child of currentChildren) {
+      existingByKey.set(getTagKey(child), child);
+    }
+    for (const newChild of newChildren) {
       const key = getTagKey(newChild);
-      const existing = currentChildren.find((child) =>
-        getTagKey(child) === key
-      );
+      const existing = existingByKey.get(key);
       if (existing) {
         if (existing.outerHTML !== newChild.outerHTML) {
           existing.replaceWith(newChild);
@@ -319,7 +325,7 @@ export const hydrate = (target, content) => {
       } else {
         target.appendChild(newChild);
       }
-    });
+    }
   } else {
     if (!target.hasAttribute("data-h")) {
       const { diffAndHydrate } = createHydrationContext();
@@ -329,11 +335,8 @@ export const hydrate = (target, content) => {
       // target.replaceChildren(...newChildren);
       const parsed = [];
       for (const child of newChildren) {
-        parsed.push(
-          child instanceof Element
-            ? child
-            : /* istanbul ignore next */ String(child),
-        );
+        // oxlint-disable-next-line no-base-to-string
+        parsed.push(child instanceof Element ? child : /* istanbul ignore next */ String(child));
       }
       target.replaceChildren(...parsed);
     }

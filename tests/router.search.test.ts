@@ -1,15 +1,8 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
 import { hydrate } from "@vanjs/client";
-import {
-  Route,
-  Router,
-  routes,
-  routerState,
-  setRouterState,
-  useRouteData,
-} from "@vanjs/router";
+import { Route, Router, routes, routerState, setRouterState, useRouteData } from "@vanjs/router";
 
 /** Simulate the plugin-generated lazy component with layouts + leaf */
 const lazyWithLayouts = (
@@ -78,8 +71,7 @@ describe(`Search-only navigations (same pathname, new query)`, () => {
         undefined,
         async () => {
           loadCount++;
-          const q =
-            new URLSearchParams(routerState.searchParams).get("q") || "none";
+          const q = new URLSearchParams(routerState.searchParams).get("q") || "none";
           if (q === "slow") {
             await new Promise((res) => setTimeout(res, 40));
           }
@@ -95,9 +87,7 @@ describe(`Search-only navigations (same pathname, new query)`, () => {
     const App = () => Router({ id: "search-main" });
     hydrate(main, App);
 
-    expect(await waitForText(main, "Results none")).to.contain(
-      "Results none",
-    );
+    expect(await waitForText(main, "Results none")).to.contain("Results none");
     expect(loadCount).to.equal(1);
 
     // Overlapping search navigations: the slow one goes stale mid-lifecycle
@@ -106,9 +96,7 @@ describe(`Search-only navigations (same pathname, new query)`, () => {
     await new Promise((res) => setTimeout(res, 10));
     setRouterState("/s-a?q=fast");
 
-    expect(await waitForText(main, "Results fast")).to.contain(
-      "Results fast",
-    );
+    expect(await waitForText(main, "Results fast")).to.contain("Results fast");
     await new Promise((res) => setTimeout(res, 80));
 
     expect(main.innerHTML).to.contain("Search Sidebar");
@@ -141,8 +129,7 @@ describe(`Search-only navigations (same pathname, new query)`, () => {
         SpPage,
         undefined,
         async () => {
-          const q =
-            new URLSearchParams(routerState.searchParams).get("q") || "none";
+          const q = new URLSearchParams(routerState.searchParams).get("q") || "none";
           if (q === "slow") {
             await new Promise((res) => setTimeout(res, 40));
           }
@@ -156,17 +143,13 @@ describe(`Search-only navigations (same pathname, new query)`, () => {
     document.body.innerHTML = "";
     van.add(document.body, Router());
 
-    expect(await waitForText(document.body, "Sp Results none")).to.contain(
-      "Sp Results none",
-    );
+    expect(await waitForText(document.body, "Sp Results none")).to.contain("Sp Results none");
 
     setRouterState("/sp-a?q=slow");
     await new Promise((res) => setTimeout(res, 10));
     setRouterState("/sp-a?q=fast");
 
-    expect(await waitForText(document.body, "Sp Results fast")).to.contain(
-      "Sp Results fast",
-    );
+    expect(await waitForText(document.body, "Sp Results fast")).to.contain("Sp Results fast");
     await new Promise((res) => setTimeout(res, 80));
 
     expect(document.body.innerHTML).to.contain("Sp Sidebar");

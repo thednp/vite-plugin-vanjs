@@ -7,8 +7,7 @@ function tagWithHydration(ns, name, ...args) {
   const originalTag = ns ? van.tags(ns)[name] : van.tags[name];
 
   const [props, ...children] =
-    Object.getPrototypeOf(args[0] ?? /* istanbul ignore next */ 0) ===
-        Object.prototype
+    Object.getPrototypeOf(args[0] ?? /* istanbul ignore next */ 0) === Object.prototype
       ? args
       : [{}, ...args];
 

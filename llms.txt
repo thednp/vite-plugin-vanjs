@@ -1,6 +1,6 @@
 # vite-plugin-vanjs
 
-An async-first mini meta-framework for VanJS powered by Vite. Provides file-system routing, SSR/SSG, JSX support, metadata management, and a data caching layer — all as a Vite plugin.
+An async-first mini meta-framework for VanJS powered by Vite. **Requires Vite 8+** (Rolldown-based). Provides file-system routing, SSR/SSG, JSX support, metadata management, and a data caching layer — all as a Vite plugin.
 
 ## Packages
 
@@ -23,23 +23,23 @@ An async-first mini meta-framework for VanJS powered by Vite. Provides file-syst
 - Layout chain diffing — prefix-diff on layout paths to reuse shared layouts across sibling pages
 - JSX Fragment flattening — `.flat()` on layout/leaf results because Fragments return nested arrays
 - Live-target hydration — navigations mutate the adopted SSR root, not the detached render wrapper
+- Structural hydration diffing — significantChildren/nodesPairable/adoptNode replace data-hk scanning; stripHydrationKeys cleans up after each pass
 - Server one-shot render — no shared loading flag, concurrent requests don't interfere
 
 ## Commands
 
 ```
-pnpm test -- --run   # Run vitest once
-pnpm lint            # deno lint + tsc -noEmit
-pnpm format          # deno fmt
-pnpm check:ts        # tsc -noEmit only
+vp test run --coverage   # Run tests once (79 tests, 100% coverage)
+vp check                 # Format + lint + type check (oxlint + oxfmt + tsc)
+vp check --fix           # Auto-fix
 ```
 
 ## Code Style
 
 - No comments unless explicitly requested
-- No semicolons (deno fmt)
+- No semicolons (oxfmt)
 - JSDoc on public APIs only
-- deno fmt + deno lint
+- oxfmt + oxlint via `vp check`
 
 ## Source Layout
 
@@ -51,5 +51,6 @@ server/         renderToString, data cache serialization
 meta/           Head/Title/Meta/Link
 setup/          Isomorphic VanJS setup (van.mjs, van-ssr.mjs, helpers.mjs)
 jsx/            JSX runtime (jsx, Fragment, ns)
-tests/          Vitest tests (76 tests, 100% coverage)
+wiki/           Project wiki: Quick-Start, Routing, JSX, Metadata, Hydration, Isomorphism
+tests/          Vitest tests via vite-plus (79 tests, 100% coverage)
 ```

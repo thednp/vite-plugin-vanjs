@@ -1,9 +1,10 @@
 {
   "name": "meta",
+  "type": "module",
+  "sideEffects": false,
   "main": "./index.mjs",
   "module": "./index.mjs",
   "types": "./types.d.ts",
-  "type": "module",
   "exports": {
     ".": {
       "types": "./types.d.ts",
@@ -11,8 +12,7 @@
     }
   },
   "peerDependencies": {
-    "vite-plugin-vanjs": "*",
-    "vanjs-core": "*"
-  },
-  "sideEffects": false
+    "vanjs-core": "*",
+    "vite-plugin-vanjs": "*"
+  }
 }

@@ -1,13 +1,15 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
 import {
   executeModule,
   getCacheKey,
   getValue,
   isLazyComponent,
+  matchRoute,
   resolveChildren,
   routerState,
+  routes,
   setRouterState,
   lazy,
 } from "@vanjs/router";
@@ -60,8 +62,7 @@ describe(`Test router helpers`, () => {
     expect(resolveChildren(element)).to.have.length(2);
 
     // a component module
-    expect(resolveChildren({ component: () => div(span("module")) })).to.have
-      .length(1);
+    expect(resolveChildren({ component: () => div(span("module")) })).to.have.length(1);
 
     // a module with a non function component
     expect(resolveChildren({ component: element })).to.have.length(2);
@@ -105,5 +106,23 @@ describe(`Test router helpers`, () => {
     expect(mod.component).to.be.a("function");
     expect(mod.layouts).to.have.length(1);
     expect(mod.leaf).to.equal(leafFn);
+  });
+
+  test(`Test matchRoute exact match yields empty params`, () => {
+    routes.length = 0;
+    routes.push({ path: "/exact", component: () => ({}) });
+    const match = matchRoute("/exact");
+    expect(match).to.not.equal(null);
+    expect(match?.params).to.deep.equal({});
+    routes.length = 0;
+  });
+
+  test(`Test matchRoute nested wildcard yields undefined params`, () => {
+    routes.length = 0;
+    routes.push({ path: "/admin/*", component: () => ({}) });
+    const match = matchRoute("/admin/articles");
+    expect(match).to.not.equal(null);
+    expect(match?.params).to.equal(undefined);
+    routes.length = 0;
   });
 });

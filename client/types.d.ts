@@ -1,4 +1,4 @@
-/// <reference path="global.d.ts" />
+import "./global.d.ts";
 import * as CSS from "csstype";
 
 /**

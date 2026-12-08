@@ -1,12 +1,5 @@
-// deno-lint-ignore-file no-empty-interface ban-types
-
 import * as csstype from "csstype";
-import type {
-  Primitive,
-  PropValueOrDerived,
-  State,
-  StateView,
-} from "vanjs-core";
+import type { Primitive, PropValueOrDerived, State, StateView } from "vanjs-core";
 import { Element as VElement } from "mini-van-plate/van-plate";
 
 /**
@@ -18,15 +11,6 @@ import { Element as VElement } from "mini-van-plate/van-plate";
 type DOMElement = globalThis.Element;
 type PrimitiveChild = Primitive | State<Primitive | null | undefined>;
 type VanElement = SVGElement | HTMLElement | DOMElement | Node | VElement;
-export type VanNode =
-  | VanElement
-  | PrimitiveChild
-  | VanNode[]
-  | (() => VanNode)
-  | null
-  | undefined;
-
-export type { Fragment } from "./fragment.d.ts";
 
 export as namespace JSX;
 export = JSX;
@@ -53,13 +37,11 @@ declare namespace JSX {
   type ComponentProps<K> = Omit<IntrinsicElements[K], "children">;
   type Component<
     K extends keyof IntrinsicElements,
-    O extends (Record<string, PropValueOrDerived> | undefined) = undefined,
+    O extends Record<string, PropValueOrDerived> | undefined = undefined,
   > = (
-    props?:
-      & (O extends object ? ComponentProps<K> & Partial<O> : ComponentProps<K>)
-      & {
-        children?: Element;
-      },
+    props?: (O extends object ? ComponentProps<K> & Partial<O> : ComponentProps<K>) & {
+      children?: Element;
+    },
   ) => HTMLElementTagNameMap[T];
 
   interface ArrayElement extends Array<Element> {}
@@ -94,12 +76,9 @@ declare namespace JSX {
     ) => void;
     1: unknown;
   }
-  type EventHandlerUnion<T, E extends Event> =
-    | EventHandler<T, E>
-    | BoundEventHandler<T, E>;
+  type EventHandlerUnion<T, E extends Event> = EventHandler<T, E> | BoundEventHandler<T, E>;
 
-  interface EventHandlerWithOptions<T, E extends Event>
-    extends AddEventListenerOptions {
+  interface EventHandlerWithOptions<T, E extends Event> extends AddEventListenerOptions {
     handleEvent: (
       e: E & {
         currentTarget: T;
@@ -140,10 +119,7 @@ declare namespace JSX {
   /** @deprecated Replaced by CustomEvents */
   interface CustomCaptureEvents {}
   interface DOMAttributes<T>
-    extends
-      CustomAttributes<T>,
-      CustomEventHandlersCamelCase<T>,
-      CustomEventHandlersLowerCase<T> {
+    extends CustomAttributes<T>, CustomEventHandlersCamelCase<T>, CustomEventHandlersLowerCase<T> {
     children?: Element;
     innerHTML?: string;
     innerText?: string | number;
@@ -337,25 +313,12 @@ declare namespace JSX {
 
   interface CSSProperties extends csstype.PropertiesHyphen {
     // Override
-    [key: `-${string}`]:
-      | State<string | number | undefined>
-      | string
-      | number
-      | undefined;
+    [key: `-${string}`]: State<string | number | undefined> | string | number | undefined;
   }
 
-  type HTMLAutocapitalize =
-    | "off"
-    | "none"
-    | "on"
-    | "sentences"
-    | "words"
-    | "characters";
+  type HTMLAutocapitalize = "off" | "none" | "on" | "sentences" | "words" | "characters";
   type HTMLDir = "ltr" | "rtl" | "auto";
-  type HTMLFormEncType =
-    | "application/x-www-form-urlencoded"
-    | "multipart/form-data"
-    | "text/plain";
+  type HTMLFormEncType = "application/x-www-form-urlencoded" | "multipart/form-data" | "text/plain";
   type HTMLFormMethod = "post" | "get" | "dialog";
   type HTMLCrossorigin = "anonymous" | "use-credentials" | "";
   type HTMLReferrerPolicy =
@@ -457,15 +420,7 @@ declare namespace JSX {
      * elements.
      */
     "aria-current"?: FunctionMaybe<
-      | boolean
-      | "false"
-      | "true"
-      | "page"
-      | "step"
-      | "location"
-      | "date"
-      | "time"
-      | undefined
+      boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined
     >;
     /**
      * Identifies the element (or elements) that describes the object.
@@ -492,9 +447,7 @@ declare namespace JSX {
      *
      * @deprecated In ARIA 1.1
      */
-    "aria-dropeffect"?: FunctionMaybe<
-      "none" | "copy" | "execute" | "link" | "move" | "popup"
-    >;
+    "aria-dropeffect"?: FunctionMaybe<"none" | "copy" | "execute" | "link" | "move" | "popup">;
     /**
      * Identifies the element that provides an error message for the object.
      *
@@ -523,14 +476,7 @@ declare namespace JSX {
      * that can be triggered by an element.
      */
     "aria-haspopup"?: FunctionMaybe<
-      | boolean
-      | "false"
-      | "true"
-      | "menu"
-      | "listbox"
-      | "tree"
-      | "grid"
-      | "dialog"
+      boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog"
     >;
     /**
      * Indicates whether the element is exposed to an accessibility API.
@@ -543,9 +489,7 @@ declare namespace JSX {
      *
      * @see aria-errormessage.
      */
-    "aria-invalid"?: FunctionMaybe<
-      boolean | "false" | "true" | "grammar" | "spelling"
-    >;
+    "aria-invalid"?: FunctionMaybe<boolean | "false" | "true" | "grammar" | "spelling">;
     /**
      * Indicates keyboard shortcuts that an author has implemented to activate or give focus to an
      * element.
@@ -793,14 +737,7 @@ declare namespace JSX {
     part?: FunctionMaybe<string>;
     exportparts?: FunctionMaybe<string>;
     inputmode?: FunctionMaybe<
-      | "none"
-      | "text"
-      | "tel"
-      | "url"
-      | "email"
-      | "numeric"
-      | "decimal"
-      | "search"
+      "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search"
     >;
     contentEditable?: FunctionMaybe<boolean | "plaintext-only" | "inherit">;
     contextMenu?: FunctionMaybe<string>;
@@ -813,14 +750,7 @@ declare namespace JSX {
     itemRef?: FunctionMaybe<string>;
     exportParts?: FunctionMaybe<string>;
     inputMode?: FunctionMaybe<
-      | "none"
-      | "text"
-      | "tel"
-      | "url"
-      | "email"
-      | "numeric"
-      | "decimal"
-      | "search"
+      "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search"
     >;
   }
   interface AnchorHTMLAttributes<T> extends HTMLAttributes<T> {
@@ -1138,8 +1068,7 @@ declare namespace JSX {
     size?: FunctionMaybe<number | string>;
     value?: FunctionMaybe<string | string[] | number>;
   }
-  interface HTMLSlotElementAttributes<T = HTMLSlotElement>
-    extends HTMLAttributes<T> {
+  interface HTMLSlotElementAttributes<T = HTMLSlotElement> extends HTMLAttributes<T> {
     name?: FunctionMaybe<string>;
   }
   interface SourceHTMLAttributes<T> extends HTMLAttributes<T> {
@@ -1164,8 +1093,7 @@ declare namespace JSX {
     colSpan?: FunctionMaybe<number | string>;
     rowSpan?: FunctionMaybe<number | string>;
   }
-  interface TemplateHTMLAttributes<T extends HTMLTemplateElement>
-    extends HTMLAttributes<T> {
+  interface TemplateHTMLAttributes<T extends HTMLTemplateElement> extends HTMLAttributes<T> {
     content?: FunctionMaybe<DocumentFragment>;
   }
   interface TextareaHTMLAttributes<T> extends HTMLAttributes<T> {
@@ -1202,9 +1130,7 @@ declare namespace JSX {
   }
   interface TrackHTMLAttributes<T> extends HTMLAttributes<T> {
     default?: FunctionMaybe<boolean>;
-    kind?: FunctionMaybe<
-      "subtitles" | "captions" | "descriptions" | "chapters" | "metadata"
-    >;
+    kind?: FunctionMaybe<"subtitles" | "captions" | "descriptions" | "chapters" | "metadata">;
     label?: FunctionMaybe<string>;
     src?: FunctionMaybe<string>;
     srclang?: FunctionMaybe<string>;
@@ -1349,11 +1275,7 @@ declare namespace JSX {
     "color-interpolation"?: "auto" | "sRGB" | "linearRGB" | "inherit";
     "color-interpolation-filters"?: "auto" | "sRGB" | "linearRGB" | "inherit";
     "color-profile"?: FunctionMaybe<string>;
-    "color-rendering"?:
-      | "auto"
-      | "optimizeSpeed"
-      | "optimizeQuality"
-      | "inherit";
+    "color-rendering"?: "auto" | "optimizeSpeed" | "optimizeQuality" | "inherit";
     cursor?: FunctionMaybe<string>;
     direction?: "ltr" | "rtl" | "inherit";
     display?: FunctionMaybe<string>;
@@ -1384,9 +1306,7 @@ declare namespace JSX {
     "font-weight"?: FunctionMaybe<number | string>;
     "glyph-orientation-horizontal"?: FunctionMaybe<string>;
     "glyph-orientation-vertical"?: FunctionMaybe<string>;
-    "image-rendering"?: FunctionMaybe<
-      "auto" | "optimizeQuality" | "optimizeSpeed" | "inherit"
-    >;
+    "image-rendering"?: FunctionMaybe<"auto" | "optimizeQuality" | "optimizeSpeed" | "inherit">;
     kerning?: FunctionMaybe<string>;
     "letter-spacing"?: FunctionMaybe<number | string>;
     "lighting-color"?: FunctionMaybe<string>;
@@ -1395,9 +1315,7 @@ declare namespace JSX {
     "marker-start"?: FunctionMaybe<string>;
     mask?: FunctionMaybe<string>;
     opacity?: FunctionMaybe<number | string | "inherit">;
-    overflow?: FunctionMaybe<
-      "visible" | "hidden" | "scroll" | "auto" | "inherit"
-    >;
+    overflow?: FunctionMaybe<"visible" | "hidden" | "scroll" | "auto" | "inherit">;
     pathLength?: FunctionMaybe<string | number>;
     "pointer-events"?: FunctionMaybe<
       | "bounding-box"
@@ -1433,18 +1351,12 @@ declare namespace JSX {
       "none" | "underline" | "overline" | "line-through" | "blink" | "inherit"
     >;
     "text-rendering"?: FunctionMaybe<
-      | "auto"
-      | "optimizeSpeed"
-      | "optimizeLegibility"
-      | "geometricPrecision"
-      | "inherit"
+      "auto" | "optimizeSpeed" | "optimizeLegibility" | "geometricPrecision" | "inherit"
     >;
     "unicode-bidi"?: FunctionMaybe<string>;
     visibility?: FunctionMaybe<"visible" | "hidden" | "collapse" | "inherit">;
     "word-spacing"?: FunctionMaybe<number | string>;
-    "writing-mode"?: FunctionMaybe<
-      "lr-tb" | "rl-tb" | "tb-rl" | "lr" | "rl" | "tb" | "inherit"
-    >;
+    "writing-mode"?: FunctionMaybe<"lr-tb" | "rl-tb" | "tb-rl" | "lr" | "rl" | "tb" | "inherit">;
   }
   interface AnimationElementSVGAttributes<T>
     extends
@@ -1467,9 +1379,7 @@ declare namespace JSX {
         | "color-rendering"
       > {}
   interface FilterPrimitiveElementSVGAttributes<T>
-    extends
-      CoreSVGAttributes<T>,
-      Pick<PresentationSVGAttributes, "color-interpolation-filters"> {
+    extends CoreSVGAttributes<T>, Pick<PresentationSVGAttributes, "color-interpolation-filters"> {
     x?: FunctionMaybe<number | string>;
     y?: FunctionMaybe<number | string>;
     width?: FunctionMaybe<number | string>;
@@ -1488,56 +1398,53 @@ declare namespace JSX {
     preserveAspectRatio?: FunctionMaybe<SVGPreserveAspectRatio>;
   }
   interface GradientElementSVGAttributes<T>
-    extends
-      CoreSVGAttributes<T>,
-      ExternalResourceSVGAttributes,
-      StylableSVGAttributes {
+    extends CoreSVGAttributes<T>, ExternalResourceSVGAttributes, StylableSVGAttributes {
     gradientUnits?: FunctionMaybe<SVGUnits>;
     gradientTransform?: FunctionMaybe<string>;
     spreadMethod?: FunctionMaybe<"pad" | "reflect" | "repeat">;
     href?: FunctionMaybe<string>;
   }
-  interface GraphicsElementSVGAttributes<T> extends
-    CoreSVGAttributes<T>,
-    Pick<
-      PresentationSVGAttributes,
-      | "clip-rule"
-      | "mask"
-      | "pointer-events"
-      | "cursor"
-      | "opacity"
-      | "filter"
-      | "display"
-      | "visibility"
-      | "color-interpolation"
-      | "color-rendering"
-    > {}
-  interface LightSourceElementSVGAttributes<T> extends CoreSVGAttributes<T> {}
-  interface NewViewportSVGAttributes<T>
+  interface GraphicsElementSVGAttributes<T>
     extends
       CoreSVGAttributes<T>,
-      Pick<PresentationSVGAttributes, "overflow" | "clip"> {
+      Pick<
+        PresentationSVGAttributes,
+        | "clip-rule"
+        | "mask"
+        | "pointer-events"
+        | "cursor"
+        | "opacity"
+        | "filter"
+        | "display"
+        | "visibility"
+        | "color-interpolation"
+        | "color-rendering"
+      > {}
+  interface LightSourceElementSVGAttributes<T> extends CoreSVGAttributes<T> {}
+  interface NewViewportSVGAttributes<T>
+    extends CoreSVGAttributes<T>, Pick<PresentationSVGAttributes, "overflow" | "clip"> {
     viewBox?: FunctionMaybe<string>;
   }
-  interface ShapeElementSVGAttributes<T> extends
-    CoreSVGAttributes<T>,
-    Pick<
-      PresentationSVGAttributes,
-      | "color"
-      | "fill"
-      | "fill-rule"
-      | "fill-opacity"
-      | "stroke"
-      | "stroke-width"
-      | "stroke-linecap"
-      | "stroke-linejoin"
-      | "stroke-miterlimit"
-      | "stroke-dasharray"
-      | "stroke-dashoffset"
-      | "stroke-opacity"
-      | "shape-rendering"
-      | "pathLength"
-    > {}
+  interface ShapeElementSVGAttributes<T>
+    extends
+      CoreSVGAttributes<T>,
+      Pick<
+        PresentationSVGAttributes,
+        | "color"
+        | "fill"
+        | "fill-rule"
+        | "fill-opacity"
+        | "stroke"
+        | "stroke-width"
+        | "stroke-linecap"
+        | "stroke-linejoin"
+        | "stroke-miterlimit"
+        | "stroke-dasharray"
+        | "stroke-dashoffset"
+        | "stroke-opacity"
+        | "shape-rendering"
+        | "pathLength"
+      > {}
   interface TextContentElementSVGAttributes<T>
     extends
       CoreSVGAttributes<T>,
@@ -1583,10 +1490,7 @@ declare namespace JSX {
       AnimationTimingSVGAttributes,
       AnimationValueSVGAttributes,
       AnimationAdditionSVGAttributes,
-      Pick<
-        PresentationSVGAttributes,
-        "color-interpolation" | "color-rendering"
-      > {}
+      Pick<PresentationSVGAttributes, "color-interpolation" | "color-rendering"> {}
   interface AnimateMotionSVGAttributes<T>
     extends
       AnimationElementSVGAttributes<T>,
@@ -1635,8 +1539,7 @@ declare namespace JSX {
       ExternalResourceSVGAttributes,
       StylableSVGAttributes,
       TransformableSVGAttributes {}
-  interface DescSVGAttributes<T>
-    extends CoreSVGAttributes<T>, StylableSVGAttributes {}
+  interface DescSVGAttributes<T> extends CoreSVGAttributes<T>, StylableSVGAttributes {}
   interface EllipseSVGAttributes<T>
     extends
       GraphicsElementSVGAttributes<T>,
@@ -1655,18 +1558,14 @@ declare namespace JSX {
       FilterPrimitiveElementSVGAttributes<T>,
       DoubleInputFilterSVGAttributes,
       StylableSVGAttributes {
-    mode?: FunctionMaybe<
-      "normal" | "multiply" | "screen" | "darken" | "lighten"
-    >;
+    mode?: FunctionMaybe<"normal" | "multiply" | "screen" | "darken" | "lighten">;
   }
   interface FeColorMatrixSVGAttributes<T>
     extends
       FilterPrimitiveElementSVGAttributes<T>,
       SingleInputFilterSVGAttributes,
       StylableSVGAttributes {
-    type?: FunctionMaybe<
-      "matrix" | "saturate" | "hueRotate" | "luminanceToAlpha"
-    >;
+    type?: FunctionMaybe<"matrix" | "saturate" | "hueRotate" | "luminanceToAlpha">;
     values?: FunctionMaybe<string>;
   }
   interface FeComponentTransferSVGAttributes<T>
@@ -1679,9 +1578,7 @@ declare namespace JSX {
       FilterPrimitiveElementSVGAttributes<T>,
       DoubleInputFilterSVGAttributes,
       StylableSVGAttributes {
-    operator?: FunctionMaybe<
-      "over" | "in" | "out" | "atop" | "xor" | "arithmetic"
-    >;
+    operator?: FunctionMaybe<"over" | "in" | "out" | "atop" | "xor" | "arithmetic">;
     k1?: FunctionMaybe<number | string>;
     k2?: FunctionMaybe<number | string>;
     k3?: FunctionMaybe<number | string>;
@@ -1721,8 +1618,7 @@ declare namespace JSX {
     xChannelSelector?: FunctionMaybe<"R" | "G" | "B" | "A">;
     yChannelSelector?: FunctionMaybe<"R" | "G" | "B" | "A">;
   }
-  interface FeDistantLightSVGAttributes<T>
-    extends LightSourceElementSVGAttributes<T> {
+  interface FeDistantLightSVGAttributes<T> extends LightSourceElementSVGAttributes<T> {
     azimuth?: FunctionMaybe<number | string>;
     elevation?: FunctionMaybe<number | string>;
   }
@@ -1731,10 +1627,7 @@ declare namespace JSX {
       CoreSVGAttributes<T>,
       FilterPrimitiveElementSVGAttributes<T>,
       StylableSVGAttributes,
-      Pick<
-        PresentationSVGAttributes,
-        "color" | "flood-color" | "flood-opacity"
-      > {
+      Pick<PresentationSVGAttributes, "color" | "flood-color" | "flood-opacity"> {
     dx?: FunctionMaybe<number | string>;
     dy?: FunctionMaybe<number | string>;
     stdDeviation?: FunctionMaybe<number | string>;
@@ -1743,10 +1636,7 @@ declare namespace JSX {
     extends
       FilterPrimitiveElementSVGAttributes<T>,
       StylableSVGAttributes,
-      Pick<
-        PresentationSVGAttributes,
-        "color" | "flood-color" | "flood-opacity"
-      > {}
+      Pick<PresentationSVGAttributes, "color" | "flood-color" | "flood-opacity"> {}
   interface FeFuncSVGAttributes<T> extends CoreSVGAttributes<T> {
     type?: "identity" | "table" | "discrete" | "linear" | "gamma";
     tableValues?: FunctionMaybe<string>;
@@ -1791,8 +1681,7 @@ declare namespace JSX {
     dx?: FunctionMaybe<number | string>;
     dy?: FunctionMaybe<number | string>;
   }
-  interface FePointLightSVGAttributes<T>
-    extends LightSourceElementSVGAttributes<T> {
+  interface FePointLightSVGAttributes<T> extends LightSourceElementSVGAttributes<T> {
     x?: FunctionMaybe<number | string>;
     y?: FunctionMaybe<number | string>;
     z?: FunctionMaybe<number | string>;
@@ -1808,8 +1697,7 @@ declare namespace JSX {
     specularExponent?: FunctionMaybe<string>;
     kernelUnitLength?: FunctionMaybe<number | string>;
   }
-  interface FeSpotLightSVGAttributes<T>
-    extends LightSourceElementSVGAttributes<T> {
+  interface FeSpotLightSVGAttributes<T> extends LightSourceElementSVGAttributes<T> {
     x?: FunctionMaybe<number | string>;
     y?: FunctionMaybe<number | string>;
     z?: FunctionMaybe<number | string>;
@@ -1833,10 +1721,7 @@ declare namespace JSX {
     type?: FunctionMaybe<"fractalNoise" | "turbulence">;
   }
   interface FilterSVGAttributes<T>
-    extends
-      CoreSVGAttributes<T>,
-      ExternalResourceSVGAttributes,
-      StylableSVGAttributes {
+    extends CoreSVGAttributes<T>, ExternalResourceSVGAttributes, StylableSVGAttributes {
     filterUnits?: FunctionMaybe<SVGUnits>;
     primitiveUnits?: FunctionMaybe<SVGUnits>;
     x?: FunctionMaybe<number | string>;
@@ -1889,17 +1774,13 @@ declare namespace JSX {
       ExternalResourceSVGAttributes,
       StylableSVGAttributes,
       TransformableSVGAttributes,
-      Pick<
-        PresentationSVGAttributes,
-        "marker-start" | "marker-mid" | "marker-end"
-      > {
+      Pick<PresentationSVGAttributes, "marker-start" | "marker-mid" | "marker-end"> {
     x1?: FunctionMaybe<number | string>;
     y1?: FunctionMaybe<number | string>;
     x2?: FunctionMaybe<number | string>;
     y2?: FunctionMaybe<number | string>;
   }
-  interface LinearGradientSVGAttributes<T>
-    extends GradientElementSVGAttributes<T> {
+  interface LinearGradientSVGAttributes<T> extends GradientElementSVGAttributes<T> {
     x1?: FunctionMaybe<number | string>;
     x2?: FunctionMaybe<number | string>;
     y1?: FunctionMaybe<number | string>;
@@ -1942,10 +1823,7 @@ declare namespace JSX {
       ExternalResourceSVGAttributes,
       StylableSVGAttributes,
       TransformableSVGAttributes,
-      Pick<
-        PresentationSVGAttributes,
-        "marker-start" | "marker-mid" | "marker-end"
-      > {
+      Pick<PresentationSVGAttributes, "marker-start" | "marker-mid" | "marker-end"> {
     d?: FunctionMaybe<string>;
     pathLength?: FunctionMaybe<number | string>;
   }
@@ -1974,10 +1852,7 @@ declare namespace JSX {
       ExternalResourceSVGAttributes,
       StylableSVGAttributes,
       TransformableSVGAttributes,
-      Pick<
-        PresentationSVGAttributes,
-        "marker-start" | "marker-mid" | "marker-end"
-      > {
+      Pick<PresentationSVGAttributes, "marker-start" | "marker-mid" | "marker-end"> {
     points?: FunctionMaybe<string>;
   }
   interface PolylineSVGAttributes<T>
@@ -1988,14 +1863,10 @@ declare namespace JSX {
       ExternalResourceSVGAttributes,
       StylableSVGAttributes,
       TransformableSVGAttributes,
-      Pick<
-        PresentationSVGAttributes,
-        "marker-start" | "marker-mid" | "marker-end"
-      > {
+      Pick<PresentationSVGAttributes, "marker-start" | "marker-mid" | "marker-end"> {
     points?: FunctionMaybe<string>;
   }
-  interface RadialGradientSVGAttributes<T>
-    extends GradientElementSVGAttributes<T> {
+  interface RadialGradientSVGAttributes<T> extends GradientElementSVGAttributes<T> {
     cx?: FunctionMaybe<number | string>;
     cy?: FunctionMaybe<number | string>;
     r?: FunctionMaybe<number | string>;
@@ -2018,10 +1889,7 @@ declare namespace JSX {
     ry?: FunctionMaybe<number | string>;
   }
   interface SetSVGAttributes<T>
-    extends
-      CoreSVGAttributes<T>,
-      StylableSVGAttributes,
-      AnimationTimingSVGAttributes {}
+    extends CoreSVGAttributes<T>, StylableSVGAttributes, AnimationTimingSVGAttributes {}
   interface StopSVGAttributes<T>
     extends
       CoreSVGAttributes<T>,
@@ -2283,17 +2151,11 @@ declare namespace JSX {
     ellipse: EllipseSVGAttributes<SVGEllipseElement>;
     feBlend: FeBlendSVGAttributes<SVGFEBlendElement>;
     feColorMatrix: FeColorMatrixSVGAttributes<SVGFEColorMatrixElement>;
-    feComponentTransfer: FeComponentTransferSVGAttributes<
-      SVGFEComponentTransferElement
-    >;
+    feComponentTransfer: FeComponentTransferSVGAttributes<SVGFEComponentTransferElement>;
     feComposite: FeCompositeSVGAttributes<SVGFECompositeElement>;
     feConvolveMatrix: FeConvolveMatrixSVGAttributes<SVGFEConvolveMatrixElement>;
-    feDiffuseLighting: FeDiffuseLightingSVGAttributes<
-      SVGFEDiffuseLightingElement
-    >;
-    feDisplacementMap: FeDisplacementMapSVGAttributes<
-      SVGFEDisplacementMapElement
-    >;
+    feDiffuseLighting: FeDiffuseLightingSVGAttributes<SVGFEDiffuseLightingElement>;
+    feDisplacementMap: FeDisplacementMapSVGAttributes<SVGFEDisplacementMapElement>;
     feDistantLight: FeDistantLightSVGAttributes<SVGFEDistantLightElement>;
     feDropShadow: FeDropShadowSVGAttributes<SVGFEDropShadowElement>;
     feFlood: FeFloodSVGAttributes<SVGFEFloodElement>;
@@ -2308,9 +2170,7 @@ declare namespace JSX {
     feMorphology: FeMorphologySVGAttributes<SVGFEMorphologyElement>;
     feOffset: FeOffsetSVGAttributes<SVGFEOffsetElement>;
     fePointLight: FePointLightSVGAttributes<SVGFEPointLightElement>;
-    feSpecularLighting: FeSpecularLightingSVGAttributes<
-      SVGFESpecularLightingElement
-    >;
+    feSpecularLighting: FeSpecularLightingSVGAttributes<SVGFESpecularLightingElement>;
     feSpotLight: FeSpotLightSVGAttributes<SVGFESpotLightElement>;
     feTile: FeTileSVGAttributes<SVGFETileElement>;
     feTurbulence: FeTurbulanceSVGAttributes<SVGFETurbulenceElement>;
@@ -2471,29 +2331,12 @@ declare namespace JSX {
   }
 
   interface MathMLTableAttributes<T> extends MathMLAnnotationAttributes<T> {
-    align?: FunctionMaybe<
-      | "axis"
-      | "baseline"
-      | "center"
-      | "top"
-      | "bottom"
-      | string
-    >;
-    rowalign?: FunctionMaybe<
-      "top" | "bottom" | "center" | "baseline" | "axis"
-    >;
-    columnalign?: FunctionMaybe<
-      "left" | "center" | "right"
-    >;
-    columnlines?: FunctionMaybe<
-      "none" | "solid" | "dashed"
-    >;
-    rowlines?: FunctionMaybe<
-      "none" | "solid" | "dashed"
-    >;
-    frame?: FunctionMaybe<
-      "none" | "solid" | "dashed"
-    >;
+    align?: FunctionMaybe<"axis" | "baseline" | "center" | "top" | "bottom" | string>;
+    rowalign?: FunctionMaybe<"top" | "bottom" | "center" | "baseline" | "axis">;
+    columnalign?: FunctionMaybe<"left" | "center" | "right">;
+    columnlines?: FunctionMaybe<"none" | "solid" | "dashed">;
+    rowlines?: FunctionMaybe<"none" | "solid" | "dashed">;
+    frame?: FunctionMaybe<"none" | "solid" | "dashed">;
     framespacing?: FunctionMaybe<string>;
     equalrows?: FunctionMaybe<"true" | "false">;
     equalcolumns?: FunctionMaybe<"true" | "false">;
@@ -2504,23 +2347,15 @@ declare namespace JSX {
   }
 
   interface MathMLTableRowAttributes<T> extends MathMLAnnotationAttributes<T> {
-    rowalign?: FunctionMaybe<
-      "top" | "bottom" | "center" | "baseline" | "axis"
-    >;
-    columnalign?: FunctionMaybe<
-      "left" | "center" | "right"
-    >;
+    rowalign?: FunctionMaybe<"top" | "bottom" | "center" | "baseline" | "axis">;
+    columnalign?: FunctionMaybe<"left" | "center" | "right">;
   }
 
   interface MathMLTableCellAttributes<T> extends MathMLAnnotationAttributes<T> {
     rowspan?: FunctionMaybe<number | string>;
     columnspan?: FunctionMaybe<number | string>;
-    rowalign?: FunctionMaybe<
-      "top" | "bottom" | "center" | "baseline" | "axis"
-    >;
-    columnalign?: FunctionMaybe<
-      "left" | "center" | "right"
-    >;
+    rowalign?: FunctionMaybe<"top" | "bottom" | "center" | "baseline" | "axis">;
+    columnalign?: FunctionMaybe<"left" | "center" | "right">;
   }
 
   interface MathMLScriptAttributes<T> extends MathMLAnnotationAttributes<T> {
@@ -2528,8 +2363,7 @@ declare namespace JSX {
     superscriptshift?: FunctionMaybe<string>;
   }
 
-  interface MathMLMultiscriptsAttributes<T>
-    extends MathMLAnnotationAttributes<T> {
+  interface MathMLMultiscriptsAttributes<T> extends MathMLAnnotationAttributes<T> {
     subscriptshift?: FunctionMaybe<string>;
     superscriptshift?: FunctionMaybe<string>;
   }
@@ -2539,15 +2373,10 @@ declare namespace JSX {
     src?: FunctionMaybe<string>;
   }
 
-  interface MathMLAnnotationElementAttributes<T>
-    extends MathMLAnnotationAttributes<T> {
+  interface MathMLAnnotationElementAttributes<T> extends MathMLAnnotationAttributes<T> {
     encoding?: FunctionMaybe<string>;
     src?: FunctionMaybe<string>;
   }
   interface IntrinsicElements
-    extends
-      HTMLElementTags,
-      HTMLElementDeprecatedTags,
-      SVGElementTags,
-      MathMLElementTags {}
+    extends HTMLElementTags, HTMLElementDeprecatedTags, SVGElementTags, MathMLElementTags {}
 }

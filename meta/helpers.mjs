@@ -46,8 +46,8 @@ export const getTagKey = (tag) => {
     ? { tagName: tag.name.toUpperCase(), ...parseAttributes(tag.propsStr) }
     : tag;
 
-  return normalizedTag.tagName +
-    (normalizedTag.tagName !== "TITLE"
-      ? `.${getTagAttribute(normalizedTag)}`
-      : "");
+  return (
+    normalizedTag.tagName +
+    (normalizedTag.tagName !== "TITLE" ? `.${getTagAttribute(normalizedTag)}` : "")
+  );
 };

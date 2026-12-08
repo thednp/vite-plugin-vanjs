@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, vi, afterEach } from "vitest";
+import { expect, test, describe, vi, afterEach } from "vite-plus/test";
 import van from "vanjs-core";
 import { microStore } from "@vanjs/router";
 

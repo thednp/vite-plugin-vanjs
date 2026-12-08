@@ -10,9 +10,8 @@ import { routes } from "./routes.mjs";
  * @returns {RouteEntry | null}
  */
 export const matchRoute = (initialPath) => {
-  const path = initialPath !== "/" && initialPath.endsWith("/")
-    ? initialPath.slice(0, -1)
-    : initialPath;
+  const path =
+    initialPath !== "/" && initialPath.endsWith("/") ? initialPath.slice(0, -1) : initialPath;
 
   // First try exact match (excluding wildcards)
   let foundMatch = routes.find((r) => r.path === path && !r.path.includes("*"));
@@ -26,10 +25,10 @@ export const matchRoute = (initialPath) => {
 
   // If we found either an exact or nested wildcard match, return it with params
   if (foundMatch) {
+    const params = extractParams(foundMatch.path, path);
     return {
       ...foundMatch,
-      params: extractParams(foundMatch.path, path) ?? /* istanbul ignore next */
-        undefined,
+      params: params === null ? undefined : params,
     };
   }
 

@@ -3,11 +3,7 @@ import isServer from "../setup/isServer.mjs";
 import { MODE } from "../plugin/const.mjs";
 import { routerState, setRouterState } from "./state.mjs";
 import { matchRoute } from "./matchRoute.mjs";
-import {
-  executeLifecycle,
-  executeModule,
-  resolveChildren,
-} from "./helpers.mjs";
+import { executeLifecycle, executeModule, resolveChildren } from "./helpers.mjs";
 import { initializeHeadTags } from "../meta/index.mjs";
 import { hydrate } from "../client/index.mjs";
 import { markHydrationComplete } from "../setup/helpers.mjs";
@@ -92,7 +88,7 @@ const buildChain = (mod, outlet) => {
 export const Router = (initialProps = /* istanbul ignore next */ {}) => {
   const { div, main } = van.tags;
   const props = Object.fromEntries(
-    Object.entries(initialProps).filter(([_, val]) => val !== undefined),
+    Object.entries(initialProps).filter(([, val]) => val !== undefined),
   );
   const wrapper = main({ ...props, "data-root": "" });
   // Read the initial route without subscribing: Router() is typically
@@ -160,19 +156,34 @@ export const Router = (initialProps = /* istanbul ignore next */ {}) => {
   let liveTarget = wrapper;
 
   /**
+   * Swap leaf content into an outlet element.
+   * @param {HTMLElement} target
+   * @param {(() => any) | undefined} leafFn
+   */
+  const swapLeaf = (target, leafFn) => {
+    const raw = leafFn ? leafFn() : /* istanbul ignore next */ [];
+    /* istanbul ignore else */
+    const content = Array.isArray(raw) ? raw.flat() : raw;
+    if (Array.isArray(content)) {
+      target.replaceChildren(...content);
+    } else {
+      target.replaceChildren(content);
+    }
+  };
+
+  /**
    * Navigate to a new route, rendering the layout chain.
    * Uses prefix-diff to detect shared layouts and only rebuilds the diverged suffix.
    * @param {{ layouts?: RouteLayout[], leaf?: () => any }} mod
    */
   const navigateToModule = (mod) => {
-    const newKeys = (mod.layouts ?? /* istanbul ignore next */ []).map((l) =>
-      l.path
-    );
+    const newKeys = (mod.layouts ?? /* istanbul ignore next */ []).map((l) => l.path);
 
     // Find shared prefix length
     let keepCount = 0;
     while (
-      keepCount < layoutKeys.length && keepCount < newKeys.length &&
+      keepCount < layoutKeys.length &&
+      keepCount < newKeys.length &&
       layoutKeys[keepCount] === newKeys[keepCount]
     ) {
       keepCount++;
@@ -183,21 +194,47 @@ export const Router = (initialProps = /* istanbul ignore next */ {}) => {
     if (keepCount > 0 && keepCount === layoutKeys.length && outlet) {
       // All layouts shared — only the leaf changed.
       // Directly swap the outlet's children; layout DOM is untouched.
-      const leafFn = mod.leaf;
-      const raw = leafFn ? leafFn() : /* istanbul ignore next */ [];
-      /* istanbul ignore else */
-      const leafContent = Array.isArray(raw) ? raw.flat() : raw;
-      if (Array.isArray(leafContent)) {
-        outlet.replaceChildren(...leafContent);
-      } else {
-        outlet.replaceChildren(leafContent);
-      }
+      swapLeaf(outlet, mod.leaf);
     } else {
       // Diverged layout chain — full rebuild with a fresh outlet.
       const div = van.tags.div;
       outlet = div();
       const children = buildChain(mod, outlet);
       liveTarget.replaceChildren(...children);
+    }
+  };
+
+  /**
+   * Render a matched route module into the live target.
+   * Shared by both the hydration and SPA navigation derives.
+   * @param {RouteEntry} matchedRoute
+   * @param {HTMLElement} target
+   */
+  const renderRoute = async (matchedRoute, target) => {
+    const token = ++navToken;
+    try {
+      const module = await matchedRoute.component();
+      /* istanbul ignore next */
+      if (token !== navToken) return;
+      await executeLifecycle(Object.assign(matchedRoute, module.route));
+      // A newer navigation may have started during the (possibly slow)
+      // lifecycle: never render stale results over fresh ones.
+      if (token !== navToken) return;
+      if (module.layouts) {
+        navigateToModule(module);
+      } else {
+        layoutKeys = [];
+        outlet = null;
+        const children = resolveChildren(module);
+        target.replaceChildren(...children);
+      }
+      // Update <head> AFTER rendering: page components call Title()/Meta()
+      // during render, which populate the head tags map.
+      /* istanbul ignore else */
+      if (document.head) hydrate(document.head, Head());
+    } finally {
+      // istanbul ignore next
+      if (token === navToken) routerState._oldVal.loading = false;
     }
   };
 
@@ -219,31 +256,8 @@ export const Router = (initialProps = /* istanbul ignore next */ {}) => {
         liveTarget.replaceChildren(div("No Route Found"));
         return;
       }
-      (async () => {
-        const token = ++navToken;
-        routerState._oldVal.loading = true;
-        try {
-          const module = await matchedRoute.component();
-          /* istanbul ignore next */
-          if (token !== navToken) return;
-          await executeLifecycle(Object.assign(matchedRoute, module.route));
-          // A newer navigation may have started during the (possibly slow)
-          // lifecycle: never render stale results over fresh ones.
-          if (token !== navToken) return;
-          /* istanbul ignore else */
-          if (document.head) hydrate(document.head, Head());
-          if (module.layouts) {
-            navigateToModule(module);
-          } else {
-            layoutKeys = [];
-            outlet = null;
-            const children = resolveChildren(module);
-            liveTarget.replaceChildren(...children);
-          }
-        } finally {
-          routerState._oldVal.loading = false;
-        }
-      })();
+      routerState._oldVal.loading = true;
+      void renderRoute(matchedRoute, liveTarget);
     });
     return async () => {
       const result = await executeModule(route, wrapper, true);
@@ -269,33 +283,8 @@ export const Router = (initialProps = /* istanbul ignore next */ {}) => {
       return;
     }
 
-    (async () => {
-      const token = ++navToken;
-      // routerState._oldVal.loading = true;
-      routerState.loading = true;
-      try {
-        _searchParams = routerState.searchParams;
-        const module = await matchedRoute.component();
-        if (token !== navToken) return;
-        await executeLifecycle(Object.assign(matchedRoute, module.route));
-        // A newer navigation may have started during the (possibly slow)
-        // lifecycle: never render stale results over fresh ones.
-        if (token !== navToken) return;
-        /* istanbul ignore else */
-        if (document.head) hydrate(document.head, Head());
-        if (module.layouts) {
-          navigateToModule(module);
-        } else {
-          layoutKeys = [];
-          outlet = null;
-          const children = resolveChildren(module);
-          wrapper.replaceChildren(...children);
-        }
-      } finally {
-        // routerState._oldVal.loading = false;
-        routerState.loading = false;
-      }
-    })();
+    routerState.loading = true;
+    void renderRoute(matchedRoute, wrapper);
   });
 
   return wrapper;

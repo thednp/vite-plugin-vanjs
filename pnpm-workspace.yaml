@@ -1,9 +1,23 @@
 minimumReleaseAgeExclude:
-  - '@vitest/browser@5.0.1'
-  - '@vitest/coverage-istanbul@5.0.1'
-  - '@vitest/mocker@5.0.1'
-  - '@vitest/pretty-format@5.0.1'
-  - '@vitest/spy@5.0.1'
-  - '@vitest/ui@5.0.1'
-  - '@vitest/utils@5.0.1'
+  - "@vitest/browser@5.0.1"
+  - "@vitest/coverage-istanbul@5.0.1"
+  - "@vitest/mocker@5.0.1"
+  - "@vitest/pretty-format@5.0.1"
+  - "@vitest/spy@5.0.1"
+  - "@vitest/ui@5.0.1"
+  - "@vitest/utils@5.0.1"
   - vitest@5.0.1
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vitest: 5.1.2
+  vite-plus: 1.9.0
+  "@vitest/coverage-istanbul": 5.1.2
+  "@vitest/ui": 5.1.2
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
+peerDependencyRules:
+  allowAny:
+    - vitest
+  allowedVersions:
+    vitest: "*"

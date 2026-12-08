@@ -2,10 +2,7 @@ declare module "@vanjs/server" {
   import type { PropsWithKnownKeys } from "vanjs-core";
   import type { SupportedTags } from "@vanjs/meta";
   import type { JSX } from "@vanjs/jsx";
-  import type {
-    Element as VanElement,
-    TagFunc,
-  } from "mini-van-plate/van-plate";
+  import type { Element as VanElement, TagFunc } from "mini-van-plate/van-plate";
 
   /**
    * A function that takes a list of files and a manifest and returns a string
@@ -14,17 +11,9 @@ declare module "@vanjs/server" {
    * @param manifest the vite manifest
    * @returns HTML string
    */
-  export const renderPreloadLinks: (
-    files: string[],
-    manifest: Record<string, string[]>,
-  ) => string;
+  export const renderPreloadLinks: (files: string[], manifest: Record<string, string[]>) => string;
 
-  type ValidVanNode =
-    | boolean
-    | number
-    | string
-    | VanElement
-    | TagFunc;
+  type ValidVanNode = boolean | number | string | VanElement | TagFunc;
 
   type VanComponent = () =>
     | HTMLElement

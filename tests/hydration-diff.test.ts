@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
 import { hydrate, elementsMatch } from "@vanjs/client";
 
@@ -24,10 +24,7 @@ describe("hydration diffing edge cases", () => {
   test(`adoptNode divergence: nested child mismatch replaces subtree`, () => {
     const old = document.createElement("main");
     old.innerHTML = `<div class="x"><span>1</span><span>2</span></div>`;
-    const newEl = van.tags.div(
-      { class: "x" },
-      van.tags.span("1"),
-    );
+    const newEl = van.tags.div({ class: "x" }, van.tags.span("1"));
 
     hydrate(old, newEl);
 
@@ -92,9 +89,7 @@ describe("hydration diffing edge cases", () => {
     // old node non-element: processing instruction pairs with nothing
     const old = document.createElement("main");
     old.innerHTML = `<div></div>`;
-    old.querySelector("div")!.appendChild(
-      document.createProcessingInstruction("xml", "x"),
-    );
+    old.querySelector("div")!.appendChild(document.createProcessingInstruction("xml", "x"));
     const newDom = document.createElement("main");
     const div = document.createElement("div");
     div.appendChild(document.createProcessingInstruction("xml", "x"));
@@ -121,9 +116,7 @@ describe("hydration diffing edge cases", () => {
     const old = document.createElement("main");
     old.setAttribute("data-hk", "");
     old.innerHTML = `<div data-hk><button data-hk>New</button></div>`;
-    const newEl = van.tags.div(
-      van.tags.button("New"),
-    );
+    const newEl = van.tags.div(van.tags.button("New"));
 
     hydrate(old, newEl);
 
@@ -161,8 +154,7 @@ describe("hydration diffing edge cases", () => {
     const old = document.createElement("div");
     old.appendChild(document.createTextNode(""));
     old.appendChild(van.tags.span("Hi"));
-    expect(elementsMatch(old, van.tags.div(van.tags.span("Hi")), true)).to
-      .equal(true);
+    expect(elementsMatch(old, van.tags.div(van.tags.span("Hi")), true)).to.equal(true);
 
     const oldClient = document.createElement("div");
     oldClient.appendChild(van.tags.span("Hi"));

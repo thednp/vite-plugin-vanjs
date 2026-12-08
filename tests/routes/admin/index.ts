@@ -11,7 +11,7 @@ export const Page = () => {
         { class: "p-4 m-auto text-center" },
         h1({ class: "text-5xl font-bold my-8" }, "Hello Administrator!"),
         p({ class: "my-8" }, "More data required"),
-        A({ class: "btn", href: "/admin/not-found"}, "Not found"),
+        A({ class: "btn", href: "/admin/not-found" }, "Not found"),
       ),
     ),
   ];

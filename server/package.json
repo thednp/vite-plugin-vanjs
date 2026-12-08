@@ -1,9 +1,10 @@
 {
   "name": "server",
+  "type": "module",
+  "sideEffects": false,
   "main": "./index.mjs",
   "module": "./index.mjs",
   "types": "./types.d.ts",
-  "type": "module",
   "exports": {
     ".": {
       "types": "./types.d.ts",
@@ -11,10 +12,9 @@
     }
   },
   "peerDependencies": {
-    "vite-plugin-vanjs": "*",
     "mini-van-plate": "*",
     "vanjs-core": "*",
-    "vanjs-ext": "*"
-  },
-  "sideEffects": false
+    "vanjs-ext": "*",
+    "vite-plugin-vanjs": "*"
+  }
 }

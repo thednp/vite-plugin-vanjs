@@ -12,6 +12,7 @@ experiments
 coverage
 dist-ssr
 *.local
+.vite-hooks/
 
 # Editor directories and files
 .vscode/*
@@ -24,3 +25,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.vitest/

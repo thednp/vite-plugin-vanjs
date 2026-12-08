@@ -1,9 +1,6 @@
 declare module "@vanjs/client" {
   import * as CSS from "csstype";
-  import type {
-    Element as VanElement,
-    TagFunc,
-  } from "mini-van-plate/van-plate";
+  import type { Element as VanElement, TagFunc } from "mini-van-plate/van-plate";
 
   /**
    * Sets the attribute value of the given name to a given target element.

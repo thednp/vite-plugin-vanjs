@@ -1,5 +1,5 @@
 {
-   // https://janessagarrow.com/blog/typescript-and-esbuild/
+  // https://janessagarrow.com/blog/typescript-and-esbuild/
   "compilerOptions": {
     "lib": ["DOM", "ESNext", "DOM.Iterable"],
     "module": "ESNext",
@@ -33,7 +33,7 @@
     "./router/*.ts",
     "./meta/*.ts",
     "./server/*.ts",
-    "./client/*.ts",
+    "./client/*.ts"
   ],
-  "exclude": ["node_modules", "experiments", "coverage", "tests"],
+  "exclude": ["node_modules", "experiments", "coverage", "tests"]
 }

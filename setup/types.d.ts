@@ -1,5 +1,4 @@
-/// <reference path="global.d.ts" />
-
+import "./global.d.ts";
 import { dummyVanX } from "mini-van-plate/shared";
 import vanPlate from "mini-van-plate/van-plate";
 import vanCore from "vanjs-core";

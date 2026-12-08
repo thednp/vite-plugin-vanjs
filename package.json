@@ -1,15 +1,20 @@
 {
   "name": "vite-plugin-vanjs",
-  "version": "0.2.4",
-  "author": "thednp",
-  "license": "MIT",
+  "version": "0.3.0",
   "description": "An async first mini meta-framework for VanJS powered by Vite",
+  "keywords": [
+    "jsx",
+    "meta",
+    "plugin",
+    "router",
+    "ssg",
+    "ssr",
+    "vanjs",
+    "vite"
+  ],
+  "license": "MIT",
+  "author": "thednp",
   "repository": "https://github.com/thednp/vite-plugin-vanjs",
-  "type": "module",
-  "sideEffects": false,
-  "main": "./plugin/index.mjs",
-  "module": "./plugin/index.mjs",
-  "types": "./plugin/types.d.ts",
   "files": [
     "plugin",
     "setup",
@@ -19,25 +24,22 @@
     "client",
     "server",
     "jsx",
+    "wiki",
     "tsconfig.json",
     "package.json",
     "jsx-runtime.d.ts",
     "jsx-dev-runtime.d.ts",
     "README.md",
     "AGENTS.md",
+    "CLAUDE.md",
     "llms.txt",
     "LICENSE"
   ],
-  "keywords": [
-    "vanjs",
-    "vite",
-    "plugin",
-    "router",
-    "meta",
-    "ssr",
-    "ssg",
-    "jsx"
-  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./plugin/index.mjs",
+  "module": "./plugin/index.mjs",
+  "types": "./plugin/types.d.ts",
   "exports": {
     ".": {
       "types": "./plugin/types.d.ts",
@@ -78,37 +80,31 @@
     }
   },
   "scripts": {
-    "test": "vitest run --coverage",
-    "test:watch": "vitest --coverage",
-    "test:ui": "vitest --config --ui=true",
-    "prepublishOnly": "pnpm up --latest && pnpm lint && pnpm format",
-    "format": "deno fmt plugin meta router setup client server jsx",
-    "lint": "pnpm lint:ts && pnpm check:ts",
-    "lint:ts": "deno lint plugin meta router setup client server jsx",
-    "fix:ts": "deno lint plugin meta router setup client server jsx --fix",
-    "check:ts": "tsc -noEmit"
+    "test": "vp test run --coverage",
+    "test:watch": "vp test --coverage",
+    "prepublishOnly": "vp up --latest && vp check --fix",
+    "prepare": "vp config"
+  },
+  "dependencies": {
+    "csstype": "^3.2.4",
+    "mini-van-plate": "^0.6.4",
+    "vanjs-core": "^1.6.2",
+    "vanjs-ext": "^0.6.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-istanbul": "catalog:",
+    "happy-dom": "^21.0.4",
+    "typescript": "7.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "csstype": "*",
     "mini-van-plate": "*",
     "vanjs-core": "*",
-    "vanjs-ext": "*"
-  },
-  "dependencies": {
-    "csstype": "^3.2.3",
-    "mini-van-plate": "^0.6.3",
-    "vanjs-core": "^1.6.1",
-    "vanjs-ext": "^0.6.3"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.1",
-    "@vitest/browser": "^5.0.1",
-    "@vitest/coverage-istanbul": "^5.0.1",
-    "@vitest/ui": "^5.0.1",
-    "happy-dom": "^20.14.5",
-    "typescript": "7.0.2",
-    "vite": "^8.3.0",
-    "vitest": "^5.0.1"
-  },
-  "packageManager": "pnpm@11.25.0"
+    "vanjs-ext": "*",
+    "vite": "^8.0.0"
+  }
 }

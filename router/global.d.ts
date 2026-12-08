@@ -1,8 +1,5 @@
 declare module "@vanjs/router" {
-  import type {
-    Element as VElement,
-    TagFunc as IsoTagFunc,
-  } from "mini-van-plate/van-plate";
+  import type { Element as VElement, TagFunc as IsoTagFunc } from "mini-van-plate/van-plate";
   import van from "vanjs-core";
   import type {
     ChildDom,
@@ -22,10 +19,7 @@ declare module "@vanjs/router" {
     | Node
     | HTMLElementTagNameMap[T];
 
-  export type VanElement =
-    | DOMElement
-    | VElement
-    | PrimitiveChild;
+  export type VanElement = DOMElement | VElement | PrimitiveChild;
   export type VanNode =
     | VanElement
     | VanElement[]
@@ -35,17 +29,15 @@ declare module "@vanjs/router" {
 
   type ComponentProps1<T> = Props & PropsWithKnownKeys<T>;
 
-  type ComponentProps<K extends keyof HTMLElementTagNameMap> =
-    & Props
-    & PropsWithKnownKeys<HTMLElementTagNameMap[K]>;
+  type ComponentProps<K extends keyof HTMLElementTagNameMap> = Props &
+    PropsWithKnownKeys<HTMLElementTagNameMap[K]>;
 
   export type VanComponent<
     K extends keyof HTMLElementTagNameMap = "div",
-    O extends (Record<string, PropValueOrDerived> | undefined) = undefined,
+    O extends Record<string, PropValueOrDerived> | undefined = undefined,
   > = {
     (
-      props?: O extends object ? ComponentProps<K> & Partial<O>
-        : ComponentProps<K>,
+      props?: O extends object ? ComponentProps<K> & Partial<O> : ComponentProps<K>,
       ...children: ChildDom[]
     ): HTMLElementTagNameMap[K];
   };
@@ -62,12 +54,8 @@ declare module "@vanjs/router" {
    * return Router(); // or <Router /> for JSX
    * }
    */
-  export const Router:
-    & VanComponent<"main">
-    & JSX.Component<"main">;
-  export const FileSystemRouter:
-    & VanComponent<"main">
-    & JSX.Component<"main">;
+  export const Router: VanComponent<"main"> & JSX.Component<"main">;
+  export const FileSystemRouter: VanComponent<"main"> & JSX.Component<"main">;
 
   // a.mjs
   /**
@@ -86,9 +74,7 @@ declare module "@vanjs/router" {
    * );
    * }
    */
-  export const A:
-    & VanComponent<"a">
-    & JSX.Component<"a">;
+  export const A: VanComponent<"a"> & JSX.Component<"a">;
 
   // helpers.mjs
   /**
@@ -98,10 +84,7 @@ declare module "@vanjs/router" {
    * @param href the URL to navigate to
    * @param options when true, will replace the current history entry
    */
-  export const navigate: (
-    href: string,
-    options?: { replace?: boolean },
-  ) => void;
+  export const navigate: (href: string, options?: { replace?: boolean }) => void;
 
   /** A client only helper function that reloads the current page. */
   export const reload: () => void;
@@ -154,11 +137,7 @@ declare module "@vanjs/router" {
   export type RouteProps = {
     path: string;
     params?: Record<string, string>;
-    component:
-      | (() => DOMElement)
-      | VanComponent
-      | ComponentFn
-      | (() => Promise<ComponentModule>);
+    component: (() => DOMElement) | VanComponent | ComponentFn | (() => Promise<ComponentModule>);
     preload?: (params?: Record<string, string>) => unknown;
     load?: (params?: Record<string, string>) => Promise<unknown>;
   };
@@ -203,6 +182,11 @@ declare module "@vanjs/router" {
     searchParams: RouterState["searchParams"];
     params?: RouterState["params"];
     loading: RouterState["loading"];
+    /**
+     * Non-reactive mirror of the state — reads via `rawVal` never create
+     * subscriptions; writes sync the underlying state without triggering derives.
+     */
+    _oldVal: RouterState;
   };
 
   /**
@@ -218,9 +202,10 @@ declare module "@vanjs/router" {
   ) => void;
 
   /**
-   * Creates a reactive micro store from an initial object
+   * Creates a reactive micro store from an initial object.
+   * The returned object also has a non-reactive `_oldVal` mirror.
    */
-  export const microStore: <T extends Record<string, unknown>>(init: T) => T;
+  export const microStore: <T extends Record<string, unknown>>(init: T) => T & { _oldVal: T };
 
   /**
    * Fixes the URL of a route.
@@ -244,11 +229,7 @@ declare module "@vanjs/router" {
       | ComponentFn
       | ReturnType<IsoTagFunc>
       | ReturnType<IsoTagFunc>[]
-      | (() =>
-        | ReturnType<IsoTagFunc>
-        | ReturnType<IsoTagFunc>[]
-        | VanNode
-        | VanNode[]),
+      | (() => ReturnType<IsoTagFunc> | ReturnType<IsoTagFunc>[] | VanNode | VanNode[]),
     ...children: VanNode[]
   ) => UnwrapResult;
 
@@ -300,10 +281,13 @@ declare module "@vanjs/router" {
    * Execute lifecycle methods preload and / or load
    */
   export const executeLifecycle: (
-    route: RouteEntry | {
-      preload?: (params?: Record<string, string>) => unknown;
-      load?: (params?: Record<string, string>) => Promise<unknown>;
-    } | null,
+    route:
+      | RouteEntry
+      | {
+          preload?: (params?: Record<string, string>) => unknown;
+          load?: (params?: Record<string, string>) => Promise<unknown>;
+        }
+      | null,
   ) => Promise<boolean>;
 
   /**
@@ -323,11 +307,7 @@ declare module "@vanjs/router" {
    * Resolve the children of a component module, an element or an array of elements.
    */
   export const resolveChildren: (
-    module:
-      | ComponentModule
-      | VanElement
-      | VanElement[]
-      | { component?: ComponentFn | VanElement },
+    module: ComponentModule | VanElement | VanElement[] | { component?: ComponentFn | VanElement },
   ) => VanNode[];
 
   /**
@@ -338,10 +318,7 @@ declare module "@vanjs/router" {
   /**
    * Extract the route params from a route pattern and a path
    */
-  export const extractParams: (
-    pattern: string,
-    path: string,
-  ) => Record<string, string> | null;
+  export const extractParams: (pattern: string, path: string) => Record<string, string> | null;
 
   /**  * Convenience hook to get the current route's cached data.
    */

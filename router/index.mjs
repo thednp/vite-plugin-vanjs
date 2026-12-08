@@ -9,3 +9,4 @@ export * from "./routeCache.mjs";
 export * as dataCache from "./dataCache.mjs";
 export * from "./unwrap.mjs";
 export * from "./extractParams.mjs";
+export * from "./matchRoute.mjs";

@@ -23,14 +23,8 @@ export const fileToRoute = (file, routesDir) => {
     .replace(/\([^()]+\)\/?/g, "") // Remove (folder_name) from path
     .replace(/\[\.\.\.[^\]]+\]/g, "*")
     .replace(/\[([^\]]+)\]/g, ":$1");
-  const slashPath = cleanPath.endsWith("/")
-    ? cleanPath.slice(0, -1)
-    : cleanPath;
-  const path = slashPath === "*"
-    ? slashPath
-    : slashPath?.length > 0
-    ? `/${slashPath}`
-    : "/";
+  const slashPath = cleanPath.endsWith("/") ? cleanPath.slice(0, -1) : cleanPath;
+  const path = slashPath === "*" ? slashPath : slashPath?.length > 0 ? `/${slashPath}` : "/";
 
   return path;
 };
@@ -111,9 +105,7 @@ export const scanRoutes = async (config, pluginConfig) => {
      */
     (acc, route) => {
       const existing = acc.find((r) => r.routePath === route.routePath);
-      if (
-        !existing || (existing.path.includes("(") && !route.path.includes("("))
-      ) {
+      if (!existing || (existing.path.includes("(") && !route.path.includes("("))) {
         // Remove the existing route if this is a better match
         // istanbul ignore if - should not be possible
         if (existing) {
@@ -140,7 +132,8 @@ export const findLayouts = (routePath, config, pluginConfig) => {
   const routesPath = normalizePath(join(config.root, routesDir));
 
   // Walk up the directory tree looking for layout files
-  while (dir.startsWith(routesPath) && dir !== routesPath) { // Stop at routes dir
+  while (dir.startsWith(routesPath) && dir !== routesPath) {
+    // Stop at routes dir
     let layoutFile = null;
     const dirName = dir.split(/[/\\]/).pop();
 
@@ -150,12 +143,7 @@ export const findLayouts = (routePath, config, pluginConfig) => {
       for (const ext of extensions) {
         const layoutPaths = [
           normalizePath(join(dirname(dir), `${dirName}${ext}`)),
-          normalizePath(
-            join(
-              dirname(dir),
-              `(${dirName.replace(/^\((.*)\)$/, "$1")})${ext}`,
-            ),
-          ),
+          normalizePath(join(dirname(dir), `(${dirName.replace(/^\((.*)\)$/, "$1")})${ext}`)),
         ];
 
         for (const path of layoutPaths) {
@@ -209,10 +197,8 @@ export const getRoutes = async (config, pluginConfig) => {
   const isProd = process.env.NODE_ENV === "production";
   const allExcludes = [...excludeRoutes, ...(isProd ? excludeRoutesProd : [])];
   if (allExcludes.length) {
-    return processed.filter((r) =>
-      !allExcludes.some((p) =>
-        r.routePath === p || r.routePath.startsWith(p + "/")
-      )
+    return processed.filter(
+      (r) => !allExcludes.some((p) => r.routePath === p || r.routePath.startsWith(p + "/")),
     );
   }
   return processed;
@@ -225,24 +211,26 @@ export const generateRouteProloaders = (route) => {
 
   return `{
 preload: async (params) => {
-  ${
-    route.layouts.map((layout) =>
-      `if (${layout.id + layoutName}?.route?.preload) await ${
-        layout.id + layoutName
-      }?.route?.preload(params);`
-    ).join("\n ")
-  }
+  ${route.layouts
+    .map(
+      (layout) =>
+        `if (${layout.id + layoutName}?.route?.preload) await ${
+          layout.id + layoutName
+        }?.route?.preload(params);`,
+    )
+    .join("\n ")}
   if (${moduleName}?.route?.preload) await ${moduleName}?.route?.preload(params);
 },
 load: async (params) => {
   let _data;
-  ${
-    route.layouts.map((layout) =>
-      `if (${layout.id + layoutName}?.route?.load) await ${
-        layout.id + layoutName
-      }?.route?.load(params);`
-    ).join("\n ")
-  }
+  ${route.layouts
+    .map(
+      (layout) =>
+        `if (${layout.id + layoutName}?.route?.load) await ${
+          layout.id + layoutName
+        }?.route?.load(params);`,
+    )
+    .join("\n ")}
   if (${moduleName}?.route?.load) _data = await ${moduleName}?.route?.load(params);
   return _data;
 }
@@ -252,20 +240,17 @@ load: async (params) => {
 /** @type {(route: RouteFile) => string} */
 export const generateComponentRoute = (route) => {
   if (route.layouts?.length > 0) {
-    const layoutImports = route.layouts.map(
-      (layout) =>
-        `const ${layout.id}Module = await import('${layout.path}');\n` +
-        `const ${layout.id}Page = ${layout.id}Module.Layout || ${layout.id}Module.Page || ${layout.id}Module.default;`,
-    ).join("\n");
-
-    const layoutsArray = `[${
-      route.layouts.map(
+    const layoutImports = route.layouts
+      .map(
         (layout) =>
-          `{ path: ${
-            JSON.stringify(layout.path)
-          }, component: ${layout.id}Page }`,
-      ).join(", ")
-    }]`;
+          `const ${layout.id}Module = await import('${layout.path}');\n` +
+          `const ${layout.id}Page = ${layout.id}Module.Layout || ${layout.id}Module.Page || ${layout.id}Module.default;`,
+      )
+      .join("\n");
+
+    const layoutsArray = `[${route.layouts
+      .map((layout) => `{ path: ${JSON.stringify(layout.path)}, component: ${layout.id}Page }`)
+      .join(", ")}]`;
 
     const chainBuild = route.layouts.reduceRight(
       (acc, layout) => `${layout.id}Page({ children: ${acc} })`,

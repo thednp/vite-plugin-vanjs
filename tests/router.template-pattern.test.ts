@@ -1,13 +1,8 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
 import { hydrate } from "@vanjs/client";
-import {
-  Route,
-  Router,
-  routes,
-  setRouterState,
-} from "@vanjs/router";
+import { Route, Router, routes, setRouterState } from "@vanjs/router";
 
 /** Simulate the plugin-generated lazy component with layouts + leaf */
 const lazyWithLayouts = (
@@ -88,13 +83,11 @@ describe(`Template pattern (hydrate with App function)`, () => {
 
     Route({ path: "/tpl-plain", component: PlainPage });
 
-    for (
-      const [path, leaf] of [
-        ["/tpl-a", SinglePageA],
-        ["/tpl-b", SinglePageB],
-        ["/tpl-c", ArrayPage],
-      ] as const
-    ) {
+    for (const [path, leaf] of [
+      ["/tpl-a", SinglePageA],
+      ["/tpl-b", SinglePageB],
+      ["/tpl-c", ArrayPage],
+    ] as const) {
       Route({
         path,
         component: lazyWithLayouts(
@@ -168,24 +161,16 @@ describe(`Template pattern (hydrate with App function)`, () => {
       ];
     };
 
-    const FragPageA = () =>
-      van.tags.div({ class: "frag-page-a" }, "Frag Page A");
-    const FragPageB = () =>
-      van.tags.div({ class: "frag-page-b" }, "Frag Page B");
+    const FragPageA = () => van.tags.div({ class: "frag-page-a" }, "Frag Page A");
+    const FragPageB = () => van.tags.div({ class: "frag-page-b" }, "Frag Page B");
 
     Route({
       path: "/frag-a",
-      component: lazyWithLayouts(
-        [{ path: "/frag-layout", component: FragLayout }],
-        FragPageA,
-      ),
+      component: lazyWithLayouts([{ path: "/frag-layout", component: FragLayout }], FragPageA),
     });
     Route({
       path: "/frag-b",
-      component: lazyWithLayouts(
-        [{ path: "/frag-layout", component: FragLayout }],
-        FragPageB,
-      ),
+      component: lazyWithLayouts([{ path: "/frag-layout", component: FragLayout }], FragPageB),
     });
 
     setRouterState("/frag-a");

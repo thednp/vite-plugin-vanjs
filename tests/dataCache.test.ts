@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import { dataCache } from "@vanjs/router";
 
 const entry = (data: unknown, timestamp = 1) => ({ data, timestamp });
@@ -103,15 +103,13 @@ describe(`Test dataCache`, () => {
     dataCache.hydrateFromJSON({
       "/hydrated/": {
         "": { data: "from-ssr", error: null, timestamp: 11 },
-        "failed": { data: null, error: { message: "server error" }, timestamp: 12 },
+        failed: { data: null, error: { message: "server error" }, timestamp: 12 },
       },
     } as any);
 
     expect(dataCache.get("/hydrated", "")?.data).to.equal("from-ssr");
     expect(dataCache.get("/hydrated", "")?.timestamp).to.equal(11);
-    expect(dataCache.get("/hydrated", "failed")?.error?.message).to.equal(
-      "server error",
-    );
+    expect(dataCache.get("/hydrated", "failed")?.error?.message).to.equal("server error");
     expect(dataCache.get("/hydrated", "failed")?.timestamp).to.equal(12);
 
     // hydrating again into an existing route, without timestamps

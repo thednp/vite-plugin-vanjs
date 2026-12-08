@@ -10,11 +10,8 @@ export const Page = () => {
         { class: "container mx-auto p-4" },
         h1({ class: "text-5xl font-bold my-8" }, "Info"),
         p("This is the info page"),
-        button(
-          { class: "btn", onclick: () => navigate("/not-found") },
-          "Not found",
-        ),
-        A({ href: "/contact"}, "Contact")
+        button({ class: "btn", onclick: () => navigate("/not-found") }, "Not found"),
+        A({ href: "/contact" }, "Contact"),
       ),
     ),
   ];

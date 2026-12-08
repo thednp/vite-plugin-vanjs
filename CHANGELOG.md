@@ -1,10 +1,68 @@
 # Changelog
 
-## [0.2.4] - 2026-09-19
+## [0.3.0] - 2026-12-08
+
+### Breaking
+
+- **Vite 8+ only** — dropped back-compat for Vite 5–7. `vite` is now a peer dependency (`^8.0.0`) instead of a regular dependency. Removed `VitePluginContext` type (was used for `meta.viteVersion` detection). Removed `@ts-expect-error` on the `oxc` config key — native in Rolldown-Vite 8. Type files use `import "./global.d.ts"` instead of triple-slash references.
+
+### Tooling
+
+- **Migrated to Vite+ unified toolchain** — replaced deno lint/fmt + vitest CLI with `vp check` / `vp test`. Removed standalone `vitest.config.ts` (config moved into `vite.config.ts`). CI now uses `voidzero-dev/setup-vp` with Node 26. Scripts simplified to `vp test run --coverage`, `vp check --fix`, `prepare: vp config`.
+- **pnpm workspace + catalog** — added per-package `package.json` files (`router/`, `client/`, `server/`, `meta/`, `setup/`, `jsx/`) with proper peer dependencies. Root `pnpm-workspace.yaml` uses catalog for `vite`, `vitest`, `vite-plus`, `@vitest/*`.
+
+### Performance
+
+- **Router navigation deduplication** — extracted shared `renderRoute()` and `swapLeaf()` from the two `van.derive()` blocks (hydration + SPA). Eliminates ~50 lines of duplicated async navigation logic.
+- **`styleToString` kebab-case cache** — camelCase → kebab-case conversion now uses a `Map` cache instead of regex split per key per call.
+- **Head hydration O(n) lookup** — `hydrate()` head path builds a `Map<tagKey, element>` once instead of `find()` per new child (was O(n×m)).
+- **`setAttributeNS` prefix checks** — replaced `Object.entries(attrNamespaces)` loop with direct `startsWith` checks (3 comparisons max).
+
+### Bug Fixes
+
+- **Head update order in `renderRoute`** — `hydrate(document.head, Head())` was called BEFORE rendering the page component, so `Title()`/`Meta()` calls inside `Page()` never reached `document.head` on the initial SPA render (they only applied on subsequent navigations). Moved head hydration after `navigateToModule`/`resolveChildren` so page metadata is applied on first render. Matches the correct order already used in `executeModule`.
+
+### Code Quality
+
+- **Removed dead code** — deleted ~50 lines of commented-out `reload`/`redirect`/`handleServerRedirect` stubs in `router/helpers.mjs`.
+- **Simplified `executeLifecycle`** — removed redundant `!data` check (data is always undefined at that point); restructured as `if (load) { if (has) touch else load }`.
+- **`matchRoute` exported** — re-exported from `@vanjs/router` index (was only in type declarations).
+- **`routerState._oldVal` typed** — added `_oldVal: RouterState` to the `routerState` type in both `global.d.ts` and `types.d.ts`; `microStore<T>` now returns `T & { _oldVal: T }`. Fixes TS errors when reading/writing non-reactive state in tests.
+
+### Dependencies
+
+- Updated `csstype` to `^3.2.4`, `mini-van-plate` to `^0.6.4`, `vanjs-core` to `^1.6.2`, `vanjs-ext` to `^0.6.4`, `happy-dom` to `^21.0.4`, `@types/node` to `^26.6.11`. `vite`/`vitest`/`vite-plus` via pnpm catalog (`vite-plus` 1.9.0, `vitest` 5.1.2).
+
+### Docs
+
+- **Local wiki** — `wiki/` folder mirrors the GitHub wiki (Home, Quick-Start, Routing, JSX, Metadata, Hydration, Isomorphism, About) with relative links and updated hydration docs.
+- **README** — updated install commands (`vp add`), wiki links.
+
+### Testing
+
+- **79 tests, 100% coverage** — 904/904 statements, 555/555 branches, 170/170 functions, 846/846 lines. Added `styleToString` cache-hit test and `xsi:` namespace attribute test.
+
+## [0.2.4] - 2026-12-08
 
 ### Server
 
 - **Preload asset exclusion** — route/layout assets (both JS and CSS) are now excluded from preload links. CSS is no longer treated as render-blocking for first paint — styles are loaded on demand like JS.
+
+### Router
+
+- **`matchRoute()` exported** — now re-exported from `@vanjs/router` index (was only declared in types). Matches the `global.d.ts` declaration.
+
+### Lint / Tooling
+
+- **`vp check` clean** — fixed all oxlint/tsc warnings: unused destructure params (`[, val]` pattern), unused catch params (`catch {}`), floating promises (`void` operator), triple-slash references removed from `types.d.ts` files (redundant with tsconfig globs), `export = JSX` conflict in `jsx.d.ts` resolved by removing duplicate top-level exports, `no-base-to-string` suppressed with inline disables, `setRouterState` useless default removed. Lint config now ignores `tests/**` and disables `no-redundant-type-constituents` / `triple-slash-reference` for `.d.ts` files.
+
+### Testing
+
+- **78 tests, 100% coverage** — 911/911 statements, 556/556 branches, 171/171 functions, 849/849 lines. Added `matchRoute` exact-match and nested-wildcard param tests.
+
+### Docs
+
+- **Wiki transferred** — all pages from the [GitHub wiki](https://github.com/thednp/vite-plugin-vanjs/wiki) mirrored to `wiki/`: Home, Quick-Start, Routing, JSX, Metadata, Hydration, Isomorphism, About. Internal links converted to relative `./Page.md` format. Hydration docs updated for structural diffing (`significantChildren`/`nodesPairable`/`adoptNode`/`stripHydrationKeys`).
 
 ## [0.2.3] - 2026-09-18
 

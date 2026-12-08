@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vitest";
+import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
 import { hydrate } from "@vanjs/client";
 import {
@@ -79,7 +79,7 @@ describe(`Test hydration router`, () => {
     // the data cache is hydrated before any component renders
     expect(useRouteData()).to.equal("from-ssr");
 
-    const wrapper = await (App as any)() as HTMLElement;
+    const wrapper = (await (App as any)()) as HTMLElement;
     expect(wrapper.tagName).to.equal("MAIN");
     expect(wrapper.getAttribute("id")).to.equal("app-root");
     expect(wrapper.hasAttribute("data-attr")).to.equal(false);
@@ -87,9 +87,7 @@ describe(`Test hydration router`, () => {
     // does in real templates; navigations mutate the live DOM afterwards.
     const live = document.querySelector("main[data-root]") as HTMLElement;
     hydrate(live, wrapper);
-    expect(await waitForText(live, "Hydrated Home!")).to.contain(
-      "Hydrated Home!",
-    );
+    expect(await waitForText(live, "Hydrated Home!")).to.contain("Hydrated Home!");
 
     // the hydrated root reacts to route changes
     setRouterState("/info");
@@ -97,9 +95,7 @@ describe(`Test hydration router`, () => {
 
     // no matching route and no catch-all
     setRouterState("/nowhere");
-    expect(await waitForText(live, "No Route Found")).to.contain(
-      "No Route Found",
-    );
+    expect(await waitForText(live, "No Route Found")).to.contain("No Route Found");
 
     // the popstate listener keeps the router state in sync
     globalThis.history.pushState({}, "", "/info?query=1");
@@ -135,25 +131,19 @@ describe(`Test hydration router`, () => {
 
     Route({
       path: "/",
-      component: lazyWithLayouts(
-        [{ path: "/layout/root", component: RootLayout }],
-        HomePage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/root", component: RootLayout }], HomePage),
     });
 
     Route({
       path: "/about",
-      component: lazyWithLayouts(
-        [{ path: "/layout/root", component: RootLayout }],
-        AboutPage,
-      ),
+      component: lazyWithLayouts([{ path: "/layout/root", component: RootLayout }], AboutPage),
     });
 
     setRouterState("/");
     document.body.innerHTML = `<main data-root=""></main>`;
 
     const App = Router();
-    const wrapper = await (App as any)() as HTMLElement;
+    const wrapper = (await (App as any)()) as HTMLElement;
     const live = document.querySelector("main[data-root]") as HTMLElement;
     hydrate(live, wrapper);
     expect(await waitForText(live, "Root Nav")).to.contain("Root Nav");
