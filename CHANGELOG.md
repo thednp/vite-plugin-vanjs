@@ -42,7 +42,7 @@
 
 - **79 tests, 100% coverage** — 904/904 statements, 555/555 branches, 170/170 functions, 846/846 lines. Added `styleToString` cache-hit test and `xsi:` namespace attribute test.
 
-## [0.2.4] - 2026-12-08
+## [0.2.4] - 2026-09-19
 
 ### Server
 
