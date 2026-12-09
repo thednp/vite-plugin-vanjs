@@ -75,6 +75,11 @@ vp check --fix         # Auto-fix formatting/lint issues
 - `microStore()` skips proxying for empty plain objects (`{}`) — they're assigned directly, so `Object.assign` on `routerState.params` works but changes aren't reactive
 - `lazy()` is **not** synchronous on the client anymore — always `await route.component()`
 
+## Harness Information
+
+- use `TMP` folder to create special harness needed for testing.
+- never use `/tmp` at root, we might break the operating system functionality.
+
 <!--VITE PLUS START-->
 
 # Using Vite+, the Unified Toolchain for the Web

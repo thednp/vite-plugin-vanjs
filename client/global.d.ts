@@ -63,6 +63,9 @@ declare module "@vanjs/client" {
    * @param el2 the client rendered element or elements
    * @param deep when true, compares the hydrated children of both elements
    */
+  /** Remove hydration keys (`data-hk`) from a root and its subtree. */
+  export const stripHydrationKeys: (root: Element) => void;
+
   export const elementsMatch: (
     el1: HTMLElement,
     el2: HTMLElement | HTMLElement[],

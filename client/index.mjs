@@ -147,6 +147,18 @@ export function elementsMatch(el1, el2, deep) {
   return deep ? cn1.every((child, idx) => elementsMatch(child, cn2[idx])) : true;
 }
 
+/**
+ * Consume hydration keys under a root: adoption/rendering is done,
+ * subsequent nodes are born keyless, so keys must not linger.
+ * @param {Element} root
+ */
+export function stripHydrationKeys(root) {
+  // istanbul ignore if - the diffed root is always an Element
+  if (!(root instanceof Element)) return;
+  if (root.hasAttribute("data-hk")) root.removeAttribute("data-hk");
+  root.querySelectorAll("[data-hk]").forEach((el) => el.removeAttribute("data-hk"));
+}
+
 function createHydrationContext() {
   /**
    * Significant child nodes: elements + non-empty text.
@@ -164,18 +176,6 @@ function createHydrationContext() {
    * @returns {el is Element}
    */
   const isKeyed = (el) => el instanceof Element && el.hasAttribute("data-hk");
-
-  /**
-   * Consume hydration keys under a freshly hydrated root: adoption is done,
-   * subsequent renders are born keyless, so keys must not linger.
-   * @param {Element} root
-   */
-  function stripHydrationKeys(root) {
-    // istanbul ignore if - the diffed root is always an Element
-    if (!(root instanceof Element)) return;
-    if (root.hasAttribute("data-hk")) root.removeAttribute("data-hk");
-    root.querySelectorAll("[data-hk]").forEach((el) => el.removeAttribute("data-hk"));
-  }
 
   /**
    * Whether two nodes can pair up: same kind, same tag/id/class, same text.
@@ -307,10 +307,11 @@ export const hydrate = (target, content) => {
   const newChildren = Array.from(wrapper.children);
 
   if (target.tagName.toLowerCase() === "head") {
-    // Keep current tags on first hydration
+    // Mark first hydration, but still sync registered tags: on SSR the
+    // seeded DOM nodes compare identical (no-op), while on SPA first
+    // render the page tags must replace the index.html defaults.
     if (!target.hasAttribute("data-h")) {
       target.setAttribute("data-h", "");
-      return target;
     }
 
     // Replace all tags uniformly - styles/scripts are handled via imports
@@ -342,6 +343,7 @@ export const hydrate = (target, content) => {
         parsed.push(child instanceof Element ? child : /* istanbul ignore next */ String(child));
       }
       target.replaceChildren(...parsed);
+      stripHydrationKeys(target);
     }
   }
   return target;

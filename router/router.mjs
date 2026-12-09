@@ -5,7 +5,7 @@ import { routerState, setRouterState } from "./state.mjs";
 import { matchRoute } from "./matchRoute.mjs";
 import { executeLifecycle, executeModule, resolveChildren } from "./helpers.mjs";
 import { initializeHeadTags } from "../meta/index.mjs";
-import { hydrate } from "../client/index.mjs";
+import { hydrate, stripHydrationKeys } from "../client/index.mjs";
 import { markHydrationComplete } from "../setup/helpers.mjs";
 import { Head } from "../meta/index.mjs";
 import * as dataCache from "./dataCache.mjs";
@@ -228,6 +228,8 @@ export const Router = (initialProps = /* istanbul ignore next */ {}) => {
         const children = resolveChildren(module);
         target.replaceChildren(...children);
       }
+      // Freshly rendered client nodes must not carry hydration keys.
+      stripHydrationKeys(target);
       // Update <head> AFTER rendering: page components call Title()/Meta()
       // during render, which populate the head tags map.
       /* istanbul ignore else */
@@ -254,6 +256,7 @@ export const Router = (initialProps = /* istanbul ignore next */ {}) => {
       const matchedRoute = matchRoute(pathname);
       if (!matchedRoute) {
         liveTarget.replaceChildren(div("No Route Found"));
+        stripHydrationKeys(liveTarget);
         return;
       }
       routerState._oldVal.loading = true;
@@ -280,6 +283,7 @@ export const Router = (initialProps = /* istanbul ignore next */ {}) => {
     const matchedRoute = matchRoute(routerState.pathname);
     if (!matchedRoute) {
       wrapper.replaceChildren(div("No Route Found"));
+      stripHydrationKeys(wrapper);
       return;
     }
 

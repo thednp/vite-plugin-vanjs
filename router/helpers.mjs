@@ -3,7 +3,7 @@ import isServer from "../setup/isServer.mjs";
 import { routerState, setRouterState } from "./state.mjs";
 import { matchRoute } from "./matchRoute.mjs";
 import { unwrap } from "./unwrap.mjs";
-import { hydrate } from "../client/index.mjs";
+import { hydrate, stripHydrationKeys } from "../client/index.mjs";
 import { Head } from "../meta/index.mjs";
 
 import * as dataCache from "./dataCache.mjs";
@@ -175,7 +175,10 @@ export const executeModule = async (route, wrapper, ssr) => {
     if (!isServer) updateHead();
     // 5. Update / replace children in wrapper
     if (ssr) return van.add(wrapper, ...children);
-    else wrapper.replaceChildren(...children);
+    else {
+      wrapper.replaceChildren(...children);
+      stripHydrationKeys(wrapper);
+    }
   } finally {
     // 6. Set Loading State
     routerState._oldVal.loading = false;

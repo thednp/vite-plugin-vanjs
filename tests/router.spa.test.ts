@@ -393,7 +393,12 @@ describe(`Test SPA router`, () => {
 
   test(`Test page Title/Meta applied to document.head on SPA render`, async () => {
     routes.length = 0;
+    // Simulate a true first page load: fresh head without hydration marks
+    // and an empty head-tags map (previous tests leak both).
+    document.head.removeAttribute("data-h");
     document.head.innerHTML = "<title>Default</title>";
+    const { resetHeadTags } = await import("@vanjs/meta");
+    resetHeadTags();
 
     Route({
       path: "/",

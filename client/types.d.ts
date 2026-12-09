@@ -56,6 +56,9 @@ export const hydrate: <T = HTMLElement>(
     | Promise<ChildElement | ChildElement[] | JSX.Element>,
 ) => T;
 
+/** Remove hydration keys (`data-hk`) from a root and its subtree. */
+export const stripHydrationKeys: (root: Element) => void;
+
 /**
  * Shallow compare two elements, optionally recursing into keyed children.
  *
