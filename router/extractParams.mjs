@@ -9,11 +9,22 @@ export const extractParams = (pattern, path) => {
   const params = {};
   const patternParts = pattern.split("/");
   const pathParts = path.split("/");
+  const isCatchAll = patternParts[patternParts.length - 1] === "*";
 
-  if (patternParts.length !== pathParts.length) return null;
+  // A trailing "*" consumes one or more remaining segments, so
+  // "/docs/*" matches "/docs/a" and "/docs/a/b" but not "/docs".
+  if (isCatchAll) {
+    if (pathParts.length < patternParts.length) return null;
+  } else if (patternParts.length !== pathParts.length) return null;
 
   for (let i = 0; i < patternParts.length; i++) {
     const patternPart = patternParts[i];
+
+    if (patternPart === "*") {
+      params["*"] = pathParts.slice(i).join("/");
+      return params;
+    }
+
     const pathPart = pathParts[i];
 
     if (patternPart.startsWith(":")) {

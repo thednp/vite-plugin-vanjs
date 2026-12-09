@@ -1,11 +1,11 @@
-// plugin/types.ts
+// plugin/types.d.ts
 import type { Plugin } from "vite";
-export * from "../jsx/types.d.ts";
-export * from "../setup/types.d.ts";
-export * from "../router/types.d.ts";
-export * from "../meta/types.d.ts";
-export * from "../server/types.d.ts";
-export * from "../client/types.d.ts";
+export type * from "../jsx/types.d.ts";
+export type * from "../setup/types.d.ts";
+export type * from "../router/types.d.ts";
+export type * from "../meta/types.d.ts";
+export type * from "../server/types.d.ts";
+export type * from "../client/types.d.ts";
 
 export type VanJSPluginOptions = {
   routesDir?: string;

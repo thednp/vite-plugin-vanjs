@@ -119,7 +119,27 @@ describe(`Test dataCache`, () => {
 
     expect(dataCache.get("/hydrated", "cached")?.data).to.equal(true);
     expect(dataCache.get("/hydrated", "cached")?.timestamp).to.be.a("number");
+    expect(dataCache.get("/hydrated", "cached")?.status).to.equal("success");
     expect(dataCache.get("/hydrated", "")?.data).to.equal("from-ssr");
+  });
+
+  test(`Test status survives toJSON/hydrateFromJSON round-trip`, () => {
+    dataCache.set("/roundtrip", "k", {
+      data: "v",
+      status: "error",
+      error: new Error("nope"),
+      timestamp: 42,
+    });
+
+    const json = dataCache.toJSON();
+    expect(json["/roundtrip"]["k"].status).to.equal("error");
+
+    dataCache.clear();
+    dataCache.hydrateFromJSON(json);
+    const restored = dataCache.get("/roundtrip", "k");
+    expect(restored?.status).to.equal("error");
+    expect(restored?.error?.message).to.equal("nope");
+    expect(restored?.data).to.equal("v");
   });
 
   test(`Test setMaxRoutes and eviction`, () => {

@@ -5,17 +5,16 @@ declare module "@vanjs/van" {
 }
 
 declare module "@vanjs/vanX" {
-  import type {
-    CalcFunction,
-    CompactFunction,
-    ListFunction,
-    NoreactiveFunction,
-    RawFunction,
-    ReactiveFunction,
-    ReplaceFunction,
-    StateFieldsFunction,
-  } from "vanjs-ext";
   import type { VanXObj } from "mini-van-plate/shared";
+
+  type CalcFunction = (typeof import("vanjs-ext"))["calc"];
+  type CompactFunction = (typeof import("vanjs-ext"))["compact"];
+  type ListFunction = (typeof import("vanjs-ext"))["list"];
+  type NoreactiveFunction = (typeof import("vanjs-ext"))["noreactive"];
+  type RawFunction = (typeof import("vanjs-ext"))["raw"];
+  type ReactiveFunction = (typeof import("vanjs-ext"))["reactive"];
+  type ReplaceFunction = (typeof import("vanjs-ext"))["replace"];
+  type StateFieldsFunction = (typeof import("vanjs-ext"))["stateFields"];
 
   export const calc: CalcFunction;
   export const compact: CompactFunction;

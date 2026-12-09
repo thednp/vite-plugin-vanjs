@@ -623,4 +623,106 @@ describe(`Test SSR`, () => {
     expect(getDataPreload()).to.contain(`<script id="data-cache">`);
     expect(getDataPreload()).to.contain(`window.__DATA_CACHE={"/":{"":{"data":"This is data"`);
   });
+
+  test("getDataPreload escapes script-breaking characters (XSS)", async () => {
+    dataCache.clear();
+    dataCache.set("/", "", {
+      data: { bio: "</script><script>alert(1)</script>", amp: "a&b", sep: "  " },
+      status: "success",
+      error: null,
+      timestamp: Date.now(),
+    });
+
+    const html = getDataPreload();
+    expect(html).to.not.include("</script><script>alert(1)");
+    expect(html).to.include("\\u003c/script\\u003e");
+    expect(html).to.include("\\u0026");
+    expect(html).to.include("\\u2028\\u2029");
+
+    const prefix = "window.__DATA_CACHE=";
+    const json = html.slice(html.indexOf(prefix) + prefix.length, html.lastIndexOf(";</script>"));
+    const parsed = JSON.parse(json);
+    expect(parsed["/"][""].data.bio).to.equal("</script><script>alert(1)</script>");
+    expect(parsed["/"][""].data.amp).to.equal("a&b");
+    expect(parsed["/"][""].status).to.equal("success");
+  });
+
+  test("setRouterState resets head tags per SSR request", async () => {
+    resetHeadTags();
+    Title("Page A Title");
+    Meta({ name: "description", content: "Page A description" });
+    const headA = await renderToString(Head());
+    expect(headA).to.contain("Page A Title");
+
+    setRouterState("/page-b");
+    Title("Page B Title");
+    const headB = await renderToString(Head());
+    expect(headB).to.contain("Page B Title");
+    expect(headB).to.not.contain("Page A Title");
+    expect(headB).to.not.contain("Page A description");
+  });
+
+  test("Style adds a style tag to the head", async () => {
+    const { Style } = await import("@vanjs/meta");
+    resetHeadTags();
+    Style({ id: "theme" }, "body{color:red}");
+    const head = await renderToString(Head());
+    expect(head).to.contain("<style");
+    expect(head).to.contain("body{color:red}");
+  });
+
+  test("executeLifecycle records load errors in dataCache", async () => {
+    const { executeLifecycle } = await import("@vanjs/router");
+    dataCache.clear();
+    setRouterState("/broken");
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const ok = await executeLifecycle({
+      path: "/broken",
+      component: async () => ({}),
+      load: async () => {
+        throw new Error("boom");
+      },
+    } as any);
+    expect(ok).to.equal(false);
+    expect(dataCache.get("/broken", "")?.status).to.equal("error");
+    expect(dataCache.get("/broken", "")?.error?.message).to.equal("boom");
+
+    setRouterState("/broken-string");
+    await executeLifecycle({
+      path: "/broken-string",
+      component: async () => ({}),
+      load: async () => {
+        throw "string failure";
+      },
+    } as any);
+    expect(dataCache.get("/broken-string", "")?.error?.message).to.equal("string failure");
+    consoleSpy.mockRestore();
+  });
+
+  test("executeLifecycle caches successful load on server", async () => {
+    const { executeLifecycle } = await import("@vanjs/router");
+    dataCache.clear();
+    setRouterState("/ok-page");
+
+    const ok = await executeLifecycle({
+      path: "/ok-page",
+      component: async () => ({}),
+      preload: async () => {},
+      load: async () => ({ hello: "world" }),
+    } as any);
+    expect(ok).to.equal(true);
+
+    const entry = dataCache.get("/ok-page", "");
+    expect(entry?.status).to.equal("success");
+    expect(entry?.data).to.deep.equal({ hello: "world" });
+    expect(entry?.error).to.equal(null);
+  });
+
+  test("fileToRoute only strips the exact index filename", async () => {
+    const { fileToRoute } = await import("@vanjs/server");
+    expect(fileToRoute("/app/src/routes/reindex.tsx", "/app/src/routes")).to.equal("/reindex");
+    expect(fileToRoute("/app/src/routes/index.tsx", "/app/src/routes")).to.equal("/");
+    expect(fileToRoute("/app/src/routes/blog/index.ts", "/app/src/routes")).to.equal("/blog");
+  });
 });

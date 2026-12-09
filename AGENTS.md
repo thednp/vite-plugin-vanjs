@@ -6,16 +6,16 @@
 
 ## Architecture
 
-| Directory | Package export      | Purpose                                                                                                      |
-| --------- | ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `plugin/` | `vite-plugin-vanjs` | Core Vite plugin — route scanning, virtual modules, build/dev config                                         |
-| `router/` | `@vanjs/router`     | Router, Route, lazy, A, navigate, routerState, dataCache, matchRoute, extractParams                          |
-| `client/` | `@vanjs/client`     | Hydration — `hydrate()` for SSR-to-client DOM reconciliation                                                 |
-| `server/` | `@vanjs/server`     | `renderToString()`, preload link generation, data cache serialization                                        |
-| `meta/`   | `@vanjs/meta`       | Head/Title/Meta/Link — SSR-safe document metadata                                                            |
-| `setup/`  | `@vanjs/setup`      | User setup file resolution                                                                                   |
-| `jsx/`    | `@vanjs/jsx`        | JSX runtime (jsx, jsxs, jsxDev)                                                                              |
-| `wiki/`   | —                   | Project wiki (mirrored from GitHub wiki): Quick-Start, Routing, JSX, Metadata, Hydration, Isomorphism, About |
+| Directory | Package export      | Purpose                                                                                                                          |
+| --------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `plugin/` | `vite-plugin-vanjs` | Core Vite plugin — route scanning, virtual modules, build/dev config                                                             |
+| `router/` | `@vanjs/router`     | Router, Route, lazy, A, navigate, routerState, dataCache, matchRoute, extractParams                                              |
+| `client/` | `@vanjs/client`     | Hydration — `hydrate()` for SSR-to-client DOM reconciliation                                                                     |
+| `server/` | `@vanjs/server`     | `renderToString()`, preload link generation, data cache serialization                                                            |
+| `meta/`   | `@vanjs/meta`       | Head/Title/Meta/Link — SSR-safe document metadata                                                                                |
+| `setup/`  | `@vanjs/setup`      | Isomorphic runtime setup (`isServer`, van, vanX)                                                                                 |
+| `jsx/`    | `@vanjs/jsx`        | JSX runtime (jsx, jsxs, jsxDev)                                                                                                  |
+| `wiki/`   | —                   | Project wiki (mirrored from GitHub wiki): README, Quickstart, Routing, JSX, Metadata, Hydration, Isomorphism, Development, About |
 
 ## Key Concepts
 
@@ -24,7 +24,7 @@
 - **Reactive state** — `microStore()` (in `router/state.mjs`) creates reactive proxy objects using `van.state()` under the hood
 - **Async-first lazy()** — both server and client return `async () => ComponentModule` with `.isLazy = true`
 - **Data flow** — `route.load()` returns data → cached by `executeLifecycle()` in `dataCache` → read via `useRouteData()`
-- **Cache key** — `""` for empty params, `JSON.stringify(params)` otherwise
+- **Cache key** — `getCacheKey()` in `router/helpers.mjs`: `search || ""` when params are empty, `JSON.stringify(params)` plus `&search` otherwise
 - **No `DynamicModule`** — replaced by `LazyComponent = Promise<{ default?, Page?, route? }>`
 - **`routerState._oldVal`** — non-reactive reads via `rawVal` property (cross-env: writable on client, getter fallback on server). Used to avoid re-triggering derivations
 - **Single Router instance** — `Router()` setup reads via `_oldVal`; only internal `van.derive()` subscribes to `pathname` + `searchParams`
@@ -38,7 +38,7 @@
 ## Commands
 
 ```sh
-vp test run --coverage # Run tests once with coverage (79 tests, 100%)
+vp test run --coverage # Run tests once with coverage (89 tests, 100%)
 vp test --coverage     # Watch mode with coverage
 vp check               # Format + lint + type check (oxlint + oxfmt + tsc)
 vp check --fix         # Auto-fix formatting/lint issues
@@ -51,7 +51,7 @@ vp check --fix         # Auto-fix formatting/lint issues
 - **Config**: `vite.config.ts` — routes dir is `tests/routes`
 - **Coverage**: Istanbul, enabled by default, covers `plugin/`, `router/`, `setup/`, `client/`, `server/`, `meta/`, `jsx/`
 - **Test files**: `tests/client.test.ts`, `tests/client.test.tsx`, `tests/server.test.ts`, `tests/server.test.tsx`, `tests/dataCache.test.ts`, `tests/state.test.ts`, `tests/router.helpers.test.ts`, `tests/router.hydration.test.ts`, `tests/router.spa.test.ts`, `tests/router.search.test.ts`, `tests/router.template-pattern.test.ts`, `tests/hydration-diff.test.ts`, `tests/setup.test.ts`
-- **Coverage**: 100% statements / branches / functions / lines for all covered directories (79 tests)
+- **Coverage**: 100% statements / branches / functions / lines for all covered directories (89 tests)
 - **Lint config**: `vite.config.ts` → `lint.ignorePatterns: ["tests/**"]`, `.d.ts` overrides for `no-redundant-type-constituents` / `triple-slash-reference`
 - **Workspace**: pnpm workspace with per-package `package.json` + catalog deps in `pnpm-workspace.yaml`
 

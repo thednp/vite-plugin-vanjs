@@ -70,7 +70,6 @@ export const getCacheKey = () => {
 export const isCurrentPage = (pageName) => {
   const href = getValue(pageName);
   const url = new URL(href, "http://localhost:5173");
-  // console.log({ href }, routerState.searchParams, url.searchParams.toString())
   return (
     routerState.pathname === url.pathname &&
     routerState.searchParams === url.searchParams.toString()
@@ -110,8 +109,8 @@ export const isLazyComponent = (component) => {
  * @returns {Promise<boolean>}
  */
 export const executeLifecycle = async (route) => {
-  // istanbul ignore next
   try {
+    /* istanbul ignore next - defensive null guard */
     if (!route) return true;
 
     let data;
@@ -143,9 +142,14 @@ export const executeLifecycle = async (route) => {
 
     return true;
   } catch (error) {
-    // istanbul ignore next
     console.error("Lifecycle execution error:", error);
-    // istanbul ignore next
+    // Surface the failure through the cache instead of swallowing it.
+    dataCache.set(routerState.pathname, getCacheKey(), {
+      data: undefined,
+      error: error instanceof Error ? error : new Error(String(error)),
+      status: "error",
+      timestamp: Date.now(),
+    });
     return false;
   }
 };
@@ -169,11 +173,11 @@ export const executeModule = async (route, wrapper, ssr) => {
     const children = resolveChildren(module);
     // 4. Update <head> in the client
     if (!isServer) updateHead();
-    // 6. Update / replace children in wrapper
+    // 5. Update / replace children in wrapper
     if (ssr) return van.add(wrapper, ...children);
     else wrapper.replaceChildren(...children);
   } finally {
-    // 5. Set Loading State
+    // 6. Set Loading State
     routerState._oldVal.loading = false;
   }
 };
@@ -210,7 +214,7 @@ export const navigate = (path, options = {}) => {
     // Update router state
     setRouterState(url.pathname, url.search, route?.params);
   } else {
-    // Server-side navigation - throw error
+    // Server-side navigation is not supported
     console.error("Direct navigation is not supported on server");
   }
 };

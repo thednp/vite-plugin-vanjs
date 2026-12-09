@@ -11,8 +11,13 @@ on:
       - meta/*
       - server/*
       - client/*
+      - setup/*
       - tests/*
       - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - vite.config.ts
+      - tsconfig.json
       - .github/workflows/ci.yml
 
 jobs:
@@ -32,7 +37,7 @@ jobs:
           node-version: 26
           cache: true
 
-      - name: Typecheck & ESLint
+      - name: Format, lint & typecheck
         run: vp check
 
       - name: Run Unit Tests

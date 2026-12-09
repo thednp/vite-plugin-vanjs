@@ -9,7 +9,7 @@ An async first mini meta-framework for [VanJS](https://vanjs.org/) developed aro
 
 The plugin comes with a set of modules to streamline your workflow:
 
-- _**@vanjs/router**_ - one of the most important part of an application which allows you to split code and lazy load page like components with ease, handles both Client Side Rendering (SSR) and Server Side Rendering (CSR) and makes it really easy to work with;
+- _**@vanjs/router**_ - one of the most important part of an application which allows you to split code and lazy load page like components with ease, handles both Server Side Rendering (SSR) and Client Side Rendering (CSR) and makes it really easy to work with;
 - _**@vanjs/meta**_ - allows you to create metadata for your pages as well as load additional assets with ease;
 - _**@vanjs/jsx**_ - enables JSX transformation with automatic namespace resolution;
 - _**@vanjs/setup**_ - enables loading VanJS modules isomorphically;
@@ -42,7 +42,7 @@ For a complete guide on how to use the plugin, be sure to check the wiki:
 - [Routing](https://github.com/thednp/vite-plugin-vanjs/wiki/Routing): a complete guide on how to configure routing;
 - [Metadata](https://github.com/thednp/vite-plugin-vanjs/wiki/Metadata): the quick guide to help you manage your app meta tags;
 - [JSX](https://github.com/thednp/vite-plugin-vanjs/wiki/JSX): a complete guide on how to use JSX transformation;
-- [Isomorphic](https://github.com/thednp/vite-plugin-vanjs/wiki/Isomorphic): a quick guide on isomorphism in VanJS;
+- [Isomorphism](https://github.com/thednp/vite-plugin-vanjs/wiki/Isomorphism): a quick guide on isomorphism in VanJS;
 - [Hydration](https://github.com/thednp/vite-plugin-vanjs/wiki/Hydration): a quick note on how the plugin handles hydration;
 - [About](https://github.com/thednp/vite-plugin-vanjs/wiki/About): some note on the project.
 
@@ -50,7 +50,7 @@ For a complete guide on how to use the plugin, be sure to check the wiki:
 
 - The plugin will automatically load the appropriate **Van** or **VanX** objects depending on the client/server environment with zero configuration needed. It uses the `mini-van-plate/shared` module to register the required `mini-van-plate/van-plate` on the server.
 - Also in _development_ mode, the plugin will load the `van.debug.js` module to help you better troubleshoot your VanJS application. However JSX transformation is not compatible with the `van.debug.js` module.
-- The plugin uses `van-ext` along with `mini-van-plate` so you can have everything ready from the start.
+- The plugin uses `vanjs-ext` along with `mini-van-plate` so you can have everything ready from the start.
 - Kickstart your VanJS project with `npm create vanjs@latest`. Some starter templates feature this plugin and most essential tools.
 
 ### Credits

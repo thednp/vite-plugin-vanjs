@@ -287,9 +287,13 @@ function createHydrationContext() {
  */
 export const hydrate = (target, content) => {
   if (content instanceof Promise) {
-    void content.then((res) => {
-      hydrate(target, res);
-    });
+    void content
+      .then((res) => {
+        hydrate(target, res);
+      })
+      .catch((error) => {
+        console.error("Hydration error:", error);
+      });
     return target;
   }
   if (typeof content === "function") {
@@ -332,7 +336,6 @@ export const hydrate = (target, content) => {
       diffAndHydrate(target, content);
       target.setAttribute("data-h", "");
     } else {
-      // target.replaceChildren(...newChildren);
       const parsed = [];
       for (const child of newChildren) {
         // oxlint-disable-next-line no-base-to-string

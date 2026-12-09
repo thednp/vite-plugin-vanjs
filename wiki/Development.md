@@ -44,7 +44,7 @@ git clone https://github.com/thednp/vite-plugin-vanjs.git
 cd vite-plugin-vanjs
 vp install
 vp check          # verify everything is clean
-vp test run --coverage  # 76 tests, 100% coverage
+vp test run --coverage  # 89 tests, 100% coverage
 ```
 
 ## Code Style

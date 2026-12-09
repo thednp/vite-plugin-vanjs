@@ -46,7 +46,8 @@ export const A = (
       }
       /* istanbul ignore else */
       if (route?.component && !preloaded.val) {
-        void route.component();
+        // Hover preload is best-effort: ignore failed chunk imports.
+        void Promise.resolve(route.component()).catch(() => {});
         preloaded.val = true;
       }
     },

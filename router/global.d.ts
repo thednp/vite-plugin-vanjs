@@ -9,7 +9,7 @@ declare module "@vanjs/router" {
     PropValueOrDerived,
     State,
   } from "vanjs-core";
-  import type { LayoutFile } from "../plugin/types.d.ts";
+  type LayoutFile = { id: string; path: string };
 
   type PrimitiveChild = Primitive | State<Primitive | undefined | null>;
 
@@ -26,8 +26,6 @@ declare module "@vanjs/router" {
     | (() => VanElement | VanElement[])
     | null
     | undefined;
-
-  type ComponentProps1<T> = Props & PropsWithKnownKeys<T>;
 
   type ComponentProps<K extends keyof HTMLElementTagNameMap> = Props &
     PropsWithKnownKeys<HTMLElementTagNameMap[K]>;
@@ -55,7 +53,6 @@ declare module "@vanjs/router" {
    * }
    */
   export const Router: VanComponent<"main"> & JSX.Component<"main">;
-  export const FileSystemRouter: VanComponent<"main"> & JSX.Component<"main">;
 
   // a.mjs
   /**
@@ -85,17 +82,6 @@ declare module "@vanjs/router" {
    * @param options when true, will replace the current history entry
    */
   export const navigate: (href: string, options?: { replace?: boolean }) => void;
-
-  /** A client only helper function that reloads the current page. */
-  export const reload: () => void;
-
-  /**
-   * A helper function that redirects the user to the specified href.
-   * When called in the server, it will return a function that will redirect the user
-   * to the specified href when called.
-   * @param href the URL to redirect to
-   */
-  export const redirect: (href?: string) => void | (() => void);
 
   /**
    * Returns the string value of a State or primitive
@@ -328,6 +314,14 @@ declare module "@vanjs/router" {
   export type CacheEntry<T = unknown> = {
     data: T;
     error: Error | null;
+    status: "idle" | "pending" | "success" | "error";
+    timestamp: number;
+  };
+
+  export type SerializedCacheEntry<T = unknown> = {
+    data: T;
+    error: { message: string } | null;
+    status: CacheEntry["status"];
     timestamp: number;
   };
 
@@ -339,8 +333,8 @@ declare module "@vanjs/router" {
     del(pathname: string, key?: string): boolean;
     clear(): void;
     touch(pathname: string): void;
-    toJSON(): Record<string, Record<string, CacheEntry>>;
-    hydrateFromJSON(json: Record<string, Record<string, CacheEntry>>): void;
+    toJSON(): Record<string, Record<string, SerializedCacheEntry>>;
+    hydrateFromJSON(json: Record<string, Record<string, SerializedCacheEntry>>): void;
     size(): number;
     setMaxRoutes(n: number): void;
   };

@@ -26,10 +26,9 @@ export const matchRoute = (initialPath) => {
   // If we found either an exact or nested wildcard match, return it with params
   if (foundMatch) {
     const params = extractParams(foundMatch.path, path);
-    return {
-      ...foundMatch,
-      params: params === null ? undefined : params,
-    };
+    /* istanbul ignore next - exact/wildcard matches always extract successfully */
+    const safeParams = params === null ? undefined : params;
+    return { ...foundMatch, params: safeParams };
   }
 
   // Try parameterized routes (like /users/:id)

@@ -4,6 +4,5 @@ paths:
   - meta
   - router
   - jsx
-  - parser
   - client
   - server

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, test, describe, beforeEach } from "vite-plus/test";
+import { expect, test, describe, beforeEach, vi } from "vite-plus/test";
 import PATH from "node:path";
 import process from "node:process";
 import van from "@vanjs/van";
@@ -447,5 +447,32 @@ describe(`Test client-side`, () => {
     const Multiple = A({ href: "/multi-anchor" }, "one", "two");
     expect(Multiple.innerText).to.contain("one");
     expect(Multiple.innerText).to.contain("two");
+  });
+
+  test("Test hover preload failure is swallowed", async () => {
+    Route({
+      path: "/broken-chunk",
+      component: async () => {
+        throw new Error("chunk load failed");
+      },
+    });
+    const Broken = A({ href: "/broken-chunk" }, "Broken");
+    van.add(document.body, Broken);
+
+    // should not throw an unhandled rejection
+    Broken.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+    await new Promise((res) => setTimeout(res, 17));
+    expect(Broken.innerText).to.contain("Broken");
+  });
+
+  test("Test hydrate logs rejected content promises", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const target = document.createElement("div");
+    hydrate(target, Promise.reject(new Error("async content failed")) as Promise<never>);
+    await new Promise((res) => setTimeout(res, 17));
+    expect(errorSpy).toHaveBeenCalled();
+    expect(errorSpy.mock.calls[0][0]).to.contain("Hydration error");
+    expect(errorSpy.mock.calls[0][1].message).to.contain("async content failed");
+    errorSpy.mockRestore();
   });
 });

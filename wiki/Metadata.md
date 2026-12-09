@@ -64,6 +64,7 @@ To remove a tag for consistency (e.g., a page that doesn't need `<meta id="og-de
 
 ```ts
 // src/routes/not-found.ts
+import van from "vanjs-core";
 import { Title, Meta, removeMeta } from "@vanjs/meta";
 
 export function Page() {

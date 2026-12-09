@@ -239,7 +239,7 @@ export const MyComponent = (
 
 ```tsx
 // src/routes/Home.tsx
-import MyComponent from "../components/MyComponent";
+import { MyComponent } from "../components/MyComponent";
 
 export const Page = () => {
   return (
@@ -256,7 +256,7 @@ export const Page = () => {
 ```ts
 // src/routes/Home.ts
 import van from "vanjs-core";
-import MyComponent from "../components/MyComponent";
+import { MyComponent } from "../components/MyComponent";
 
 export const Page = () => {
   const { h1 } = van.tags;

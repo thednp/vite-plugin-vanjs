@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.0] - 2026-12-08
+## [0.3.0] - 2026-12-09
 
 ### Breaking
 
@@ -21,6 +21,14 @@
 ### Bug Fixes
 
 - **Head update order in `renderRoute`** — `hydrate(document.head, Head())` was called BEFORE rendering the page component, so `Title()`/`Meta()` calls inside `Page()` never reached `document.head` on the initial SPA render (they only applied on subsequent navigations). Moved head hydration after `navigateToModule`/`resolveChildren` so page metadata is applied on first render. Matches the correct order already used in `executeModule`.
+- **Stored XSS in SSR data serialization** — `getDataPreload()` interpolated raw JSON into an inline `<script>`; route data containing `</script>` broke out of the tag. The JSON is now escaped (`<`, `>`, `&`, U+2028/U+2029 as `\uXXXX`), which is still valid for `hydrateFromJSON`.
+- **SSR head tags leaked across requests** — server-side `getHeadTags` was a module-level singleton, so metadata from one request could appear in later renders. `setRouterState()` now resets head tags on the server (first call of every SSR request), preventing cross-request leakage.
+- **Nested catch-all routes** — `/docs/*` now matches `/docs/a/b`, not just one segment. `extractParams` treats a trailing `*` as consuming the remaining path and captures it under the `"*"` param.
+- **`Style` meta tag implemented** — `Style()` was documented and type-declared but never exported; it now registers `<style>` tags like `Title()`/`Meta()`/`Link()`/`Script()`.
+- **Unhandled promise rejections** — hover preload (`A` onmouseenter) and async `hydrate()` content now catch failures instead of leaking unhandled rejections.
+- **Lifecycle errors surfaced** — `executeLifecycle` records load failures in `dataCache` with `status: "error"` instead of only logging; `dataCache` `status` now survives the `toJSON`/`hydrateFromJSON` round-trip.
+- **`fileToRoute` index stripping** — only an exact `index` filename is stripped now (`reindex.tsx` no longer becomes `/re`).
+- **Type declarations aligned with runtime** — removed phantom exports (`FileSystemRouter`, `reload`, `redirect`, `createHeadTags`, `getHeadTags`, `getTagAttribute`, `extractTags`), fixed invalid ambient syntax (`removeMeta`, `elementsMatch`), added missing `Title`/`Meta`/`Link`/`Style`/`Script` to `meta/types.d.ts`, synced the `server`, `client`, `router`, `jsx`, and `setup` declaration pairs, and corrected the `setup/van-ssr.d.ts` filename (was `van-ssr..d.ts`, breaking the exports types path).
 
 ### Code Quality
 
@@ -35,12 +43,12 @@
 
 ### Docs
 
-- **Local wiki** — `wiki/` folder mirrors the GitHub wiki (Home, Quick-Start, Routing, JSX, Metadata, Hydration, Isomorphism, About) with relative links and updated hydration docs.
+- **Local wiki** — `wiki/` folder mirrors the GitHub wiki (README, Quickstart, Routing, JSX, Metadata, Hydration, Isomorphism, Development, About) with relative links and updated hydration docs.
 - **README** — updated install commands (`vp add`), wiki links.
 
 ### Testing
 
-- **79 tests, 100% coverage** — 904/904 statements, 555/555 branches, 170/170 functions, 846/846 lines. Added `styleToString` cache-hit test and `xsi:` namespace attribute test.
+- **89 tests, 100% coverage** — 931/931 statements, 567/567 branches, 172/172 functions, 870/870 lines. Added `styleToString` cache-hit test and `xsi:` namespace attribute test. Pre-release audit added regression tests for the SSR data-cache XSS escaping, per-request head reset, nested catch-all matching, lifecycle error recording, `dataCache` status round-trip, hover-preload/async-hydrate rejection handling, and the `Style` tag.
 
 ## [0.2.4] - 2026-09-19
 

@@ -43,6 +43,16 @@ export const Link = (props) => {
 };
 
 /**
+ * Add a new `<style>` tag
+ * @type {(props: PropsWithKnownKeys<HTMLStyleElement>, content?: string) => null}
+ */
+export const Style = (props, content) => {
+  const { style } = van.tags;
+  addMeta(style(props, content));
+  return null;
+};
+
+/**
  * Add a new `<script>` tag, not to be used for .js files
  * Only to be used as `<script type="application/ld+json">`
  * for SEO purposes.

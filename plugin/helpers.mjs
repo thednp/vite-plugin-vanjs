@@ -3,7 +3,6 @@
 /** @typedef {import("./types").LayoutFile} LayoutFile */
 /** @typedef {import("./types").RouteFile} RouteFile */
 
-// import { normalizePath } from "vite";
 import { dirname, join, posix, win32 } from "node:path";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
@@ -18,7 +17,7 @@ export const fileToRoute = (file, routesDir) => {
     .slice(routesDir.length + 1) // also remove initial slash
     .replace(/\\/g, "/") // normalize Windows backslashes to forward slashes
     .replace(/\.(jsx|tsx|ts|js)$/, "")
-    .replace(/index$/, "")
+    .replace(/(^|\/)index$/, "$1")
     .replace(/\([^()]*\)$/, "") // Remove (file_name) from path
     .replace(/\([^()]+\)\/?/g, "") // Remove (folder_name) from path
     .replace(/\[\.\.\.[^\]]+\]/g, "*")
@@ -40,13 +39,11 @@ export const globFiles = async (dir, extensions) => {
   /** @param {string} directory */
   async function scan(directory) {
     if (!existsSync(directory)) {
-      // console.log('🍦 @vanjs/router: the "routes" folder does not exist.');
       return;
     }
     const entries = await readdir(directory, { withFileTypes: true });
     // istanbul ignore if
     if (!entries.length) {
-      // console.warn('🍦 @vanjs/router: the "routes" folder is empty.');
       return;
     }
 

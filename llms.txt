@@ -9,7 +9,7 @@ An async-first mini meta-framework for VanJS powered by Vite. **Requires Vite 8+
 - `@vanjs/client` — Hydration: `hydrate()` for SSR-to-client DOM reconciliation
 - `@vanjs/server` — `renderToString()`, preload link generation, data cache serialization
 - `@vanjs/meta` — Head/Title/Meta/Link: SSR-safe document metadata
-- `@vanjs/setup` — Isomorphic VanJS setup, `needsHydration`, `markHydrationComplete`
+- `@vanjs/setup` — Isomorphic VanJS setup (`isServer`, `van`, `vanX`)
 - `@vanjs/jsx` — JSX runtime (jsx, jsxs, jsxDev) with automatic namespace resolution
 
 ## Key Concepts
@@ -29,7 +29,7 @@ An async-first mini meta-framework for VanJS powered by Vite. **Requires Vite 8+
 ## Commands
 
 ```
-vp test run --coverage   # Run tests once (79 tests, 100% coverage)
+vp test run --coverage   # Run tests once (89 tests, 100% coverage)
 vp check                 # Format + lint + type check (oxlint + oxfmt + tsc)
 vp check --fix           # Auto-fix
 ```
@@ -51,6 +51,6 @@ server/         renderToString, data cache serialization
 meta/           Head/Title/Meta/Link
 setup/          Isomorphic VanJS setup (van.mjs, van-ssr.mjs, helpers.mjs)
 jsx/            JSX runtime (jsx, Fragment, ns)
-wiki/           Project wiki: Quick-Start, Routing, JSX, Metadata, Hydration, Isomorphism
-tests/          Vitest tests via vite-plus (79 tests, 100% coverage)
+wiki/           Project wiki: README, Quickstart, Routing, JSX, Metadata, Hydration, Isomorphism, Development, About
+tests/          Vitest tests via vite-plus (89 tests, 100% coverage)
 ```

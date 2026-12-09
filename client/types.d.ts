@@ -1,5 +1,6 @@
 import "./global.d.ts";
 import * as CSS from "csstype";
+import type { Element as VanElement, TagFunc } from "mini-van-plate/van-plate";
 
 /**
  * Sets the attribute value of a given name of a given element.
@@ -24,7 +25,7 @@ export const setAttribute: (
  * @param value the attribute value
  */
 export const setAttributeNS: (
-  namespace: string,
+  namespace: string | null,
   element: Element,
   name: string,
   value: boolean | string | number | null | undefined,
@@ -44,13 +45,15 @@ export const styleToString: (source: string | CSS.Properties) => string;
  * @param target the root element
  * @param content the element(s) to hydrate
  */
+type ChildElement = TagFunc | VanElement | HTMLElement | SVGElement;
+
 export const hydrate: <T = HTMLElement>(
   target: T,
   content:
-    | HTMLElement
-    | HTMLElement[]
+    | ChildElement
+    | ChildElement[]
     | JSX.Element
-    | Promise<HTMLElement | HTMLElement[] | JSX.Element>,
+    | Promise<ChildElement | ChildElement[] | JSX.Element>,
 ) => T;
 
 /**

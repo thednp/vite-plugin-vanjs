@@ -8,7 +8,7 @@ The **vite-plugin-vanjs** plugin provides file system routing, configurable rout
 
 The `Router()` is an outlet that returns a `<main data-root>` element which renders page contents and acts as a Suspense/ErrorBoundary for your application. It works with props like any other `van.tags` instance, handles file system routing, and works with JSX as well.
 
-Assuming the basic setup from the [Quick Start](./Quick-Start.md), here's a basic example:
+Assuming the basic setup from the [Quick Start](./Quickstart.md), here's a basic example:
 
 ```ts
 // src/app.ts
@@ -253,12 +253,12 @@ export function Page() {
   return div(
     h1("About page"),
     p("This is the about page"),
-    button({ onclick: navigate("/", { replace: true }) }, "Home"),
+    button({ onclick: () => navigate("/", { replace: true }) }, "Home"),
   );
 }
 ```
 
-When `replace: true`, it clears the browser navigation history (default is `false`).
+When `replace: true`, the current history entry is replaced instead of adding a new one (default is `false`).
 
 ## Data
 

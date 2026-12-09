@@ -80,7 +80,6 @@ export default function VitePluginVanJS(options = {}) {
           include: ["vanjs-core", "vanjs-ext", "mini-van-plate"],
         },
         ssr: {
-          // external: ["virtual:@vanjs/routes"],
           noExternal: ["vanjs-*", "*-vanjs", "@vanjs/*"],
         },
         resolve: {

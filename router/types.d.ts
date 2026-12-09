@@ -26,8 +26,6 @@ export type VanNode =
   | null
   | undefined;
 
-type ComponentProps1<T> = Props & PropsWithKnownKeys<T>;
-
 type ComponentProps<K extends keyof HTMLElementTagNameMap> = Props &
   PropsWithKnownKeys<HTMLElementTagNameMap[K]>;
 
@@ -43,17 +41,12 @@ export type VanComponent<
 
 // router.mjs
 export const Router: VanComponent<"main"> & JSX.Component<"main">;
-export const FileSystemRouter: VanComponent<"main"> & JSX.Component<"main">;
 
 // a.mjs
 export const A: VanComponent<"a"> & JSX.Component<"a">;
 
 // helpers.mjs
 export const navigate: (href: string, options?: { replace?: boolean }) => void;
-
-export const reload: () => void;
-
-export const redirect: (href?: string) => void | (() => void);
 
 export const getValue: (v: unknown) => string;
 
@@ -73,7 +66,7 @@ export const executeLifecycle: (
   route:
     | RouteEntry
     | {
-        preload?: (params?: Record<string, unknown>) => unknown;
+        preload?: (params?: Record<string, string>) => unknown;
         load?: (params?: Record<string, string>) => Promise<unknown>;
       }
     | null,
@@ -217,6 +210,15 @@ export type RouteLayout = {
 export type CacheEntry<T = unknown> = {
   data: T;
   error: Error | null;
+  status: "idle" | "pending" | "success" | "error";
+  timestamp: number;
+};
+
+/** Serialized cache entry used by toJSON/hydrateFromJSON and window.__DATA_CACHE. */
+export type SerializedCacheEntry<T = unknown> = {
+  data: T;
+  error: { message: string } | null;
+  status: CacheEntry["status"];
   timestamp: number;
 };
 
@@ -228,8 +230,8 @@ export const dataCache: {
   del(pathname: string, key?: string): boolean;
   clear(): void;
   touch(pathname: string): void;
-  toJSON(): Record<string, Record<string, CacheEntry>>;
-  hydrateFromJSON(json: Record<string, Record<string, CacheEntry>>): void;
+  toJSON(): Record<string, Record<string, SerializedCacheEntry>>;
+  hydrateFromJSON(json: Record<string, Record<string, SerializedCacheEntry>>): void;
   size(): number;
   setMaxRoutes(n: number): void;
 };

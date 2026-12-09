@@ -125,16 +125,17 @@ export const touch = (pathname) => {
 };
 
 /**
- * @returns {Record<string, Record<string, { data: unknown; status: string; timestamp: number; error: { message: string } | null }>>}
+ * @returns {Record<string, Record<string, { data: unknown; status: CacheEntry["status"]; timestamp: number; error: { message: string } | null }>>}
  */
 export const toJSON = () => {
-  /** @type {Record<string, Record<string, { data: unknown; status: string; timestamp: number; error: { message: string } | null }>>} */
+  /** @type {Record<string, Record<string, { data: unknown; status: CacheEntry["status"]; timestamp: number; error: { message: string } | null }>>} */
   const result = {};
   for (const [path, routeMap] of dataCacheMap.entries()) {
     result[path] = {};
     for (const [key, entry] of routeMap.entries()) {
       result[path][key] = {
         data: entry.data,
+        status: entry.status,
         timestamp: entry.timestamp,
         error: entry.error ? { message: entry.error.message } : null,
       };
@@ -158,6 +159,7 @@ export const hydrateFromJSON = (json) => {
     for (const [key, entry] of Object.entries(routeEntries)) {
       routeMap.set(key, {
         data: entry.data,
+        status: entry.status || "success",
         timestamp: entry.timestamp || Date.now(),
         error: entry.error ? new Error(entry.error.message) : null,
       });

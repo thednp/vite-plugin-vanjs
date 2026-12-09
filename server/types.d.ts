@@ -1,5 +1,7 @@
 import "./global.d.ts";
 import type { Element as VanElement, TagFunc } from "mini-van-plate/van-plate";
+import type { SupportedTags } from "../meta/types.d.ts";
+import type { JSX } from "../jsx/types.d.ts";
 import { ResolvedConfig } from "vite";
 
 /**
@@ -13,11 +15,17 @@ export const renderPreloadLinks: (files: string[], manifest: Record<string, stri
 
 type ValidVanNode = boolean | number | string | VanElement | TagFunc;
 
-type VComponent = () => HTMLElement | ValidVanNode | ValidVanNode[];
+type VComponent = () =>
+  | HTMLElement
+  | ValidVanNode
+  | ValidVanNode[]
+  | SupportedTags
+  | SupportedTags[];
 export type Source =
-  | Promise<ValidVanNode>
+  | JSX.Element
   | VComponent
   | (() => VComponent)
+  | Promise<ValidVanNode>
   | ValidVanNode
   | ValidVanNode[]
   | undefined;
@@ -93,3 +101,10 @@ export const getRoutes: (
   config: ResolvedConfig,
   pluginConfig: PluginConfig,
 ) => Promise<Array<RouteFile>>;
+
+/** Generate the code for a route registration. */
+export const generateRoute: (route: RouteFile) => string;
+/** Generate the preload/load lifecycle code for a route. */
+export const generateRouteProloaders: (route: RouteFile) => string;
+/** Generate the component code for a route. */
+export const generateComponentRoute: (route: RouteFile) => string;

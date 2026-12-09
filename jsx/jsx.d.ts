@@ -34,7 +34,7 @@ declare namespace JSX {
     | null
     | undefined;
 
-  type ComponentProps<K> = Omit<IntrinsicElements[K], "children">;
+  type ComponentProps<K extends keyof IntrinsicElements> = Omit<IntrinsicElements[K], "children">;
   type Component<
     K extends keyof IntrinsicElements,
     O extends Record<string, PropValueOrDerived> | undefined = undefined,
@@ -42,7 +42,7 @@ declare namespace JSX {
     props?: (O extends object ? ComponentProps<K> & Partial<O> : ComponentProps<K>) & {
       children?: Element;
     },
-  ) => HTMLElementTagNameMap[T];
+  ) => HTMLElementTagNameMap[K & keyof HTMLElementTagNameMap];
 
   interface ArrayElement extends Array<Element> {}
   interface FunctionElement {

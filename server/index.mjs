@@ -37,7 +37,6 @@ export const renderToString = async (inputSource) => {
     return elements.join("");
   }
 
-  // return String(source)
   // no source provided
   // @ts-ignore - this is server side code
   // oxlint-disable-next-line no-base-to-string
@@ -49,7 +48,6 @@ export const renderToString = async (inputSource) => {
  * @param {string} file
  * @returns {string}
  */
-// return `<link rel="preload" href="${file}" as="style" crossorigin>`;
 function renderPreloadLink(file) {
   if (file.endsWith(".js")) {
     return `<link rel="modulepreload" href="${file}" crossorigin>`;
@@ -129,7 +127,14 @@ export const getDataPreload = () => {
   const cacheEntries = Object.keys(cacheJSON);
 
   if (cacheEntries.length > 0) {
-    const json = JSON.stringify(cacheJSON);
+    // Escape HTML-significant characters so untrusted route data cannot
+    // break out of the inline <script> (stored XSS via "</script>").
+    const json = JSON.stringify(cacheJSON)
+      .replace(/</g, "\\u003c")
+      .replace(/>/g, "\\u003e")
+      .replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028")
+      .replace(/\u2029/g, "\\u2029");
     return `<script id="data-cache">window.__DATA_CACHE=${json};</script>`;
   }
   return "";

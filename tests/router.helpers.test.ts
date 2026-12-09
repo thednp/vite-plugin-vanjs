@@ -2,6 +2,7 @@
 import { expect, test, describe, beforeEach } from "vite-plus/test";
 import van from "@vanjs/van";
 import {
+  executeLifecycle,
   executeModule,
   getCacheKey,
   getValue,
@@ -117,12 +118,56 @@ describe(`Test router helpers`, () => {
     routes.length = 0;
   });
 
-  test(`Test matchRoute nested wildcard yields undefined params`, () => {
+  test(`Test matchRoute nested wildcard captures remaining segments`, () => {
     routes.length = 0;
     routes.push({ path: "/admin/*", component: () => ({}) });
     const match = matchRoute("/admin/articles");
     expect(match).to.not.equal(null);
+    expect(match?.params).to.deep.equal({ "*": "articles" });
+
+    const deep = matchRoute("/admin/articles/2026/deep");
+    expect(deep).to.not.equal(null);
+    expect(deep?.params).to.deep.equal({ "*": "articles/2026/deep" });
+
+    // the base path alone does not match the wildcard
+    expect(matchRoute("/admin")?.path).to.not.equal("/admin/*");
+    routes.length = 0;
+  });
+
+  test(`Test matchRoute root catch-all yields undefined params`, () => {
+    routes.length = 0;
+    routes.push({ path: "*", component: () => ({}) });
+    const match = matchRoute("/nowhere/at/all");
+    expect(match).to.not.equal(null);
+    expect(match?.path).to.equal("*");
     expect(match?.params).to.equal(undefined);
     routes.length = 0;
+  });
+
+  test(`Test executeLifecycle cache hit skips load`, async () => {
+    const { dataCache } = await import("@vanjs/router");
+    dataCache.clear();
+    setRouterState("/cached-page");
+    dataCache.set("/cached-page", "", {
+      data: "cached",
+      status: "success",
+      error: null,
+      timestamp: Date.now(),
+    });
+
+    let loadCalls = 0;
+    const ok = await executeLifecycle({
+      path: "/cached-page",
+      component: async () => ({}),
+      load: async () => {
+        loadCalls++;
+        return "fresh";
+      },
+    } as any);
+
+    expect(ok).to.equal(true);
+    expect(loadCalls).to.equal(0);
+    expect(dataCache.get("/cached-page", "")?.data).to.equal("cached");
+    dataCache.clear();
   });
 });

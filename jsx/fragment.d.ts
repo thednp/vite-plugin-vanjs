@@ -1,4 +1,4 @@
-import type { JSX } from "./jsx.d.ts";
+import type JSX from "./jsx.d.ts";
 
 export type FragmentProps = {
   children?: JSX.Element;

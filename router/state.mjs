@@ -1,6 +1,7 @@
 // router/state.js
 import van from "vanjs-core";
 import isServer from "../setup/isServer.mjs";
+import { resetHeadTags } from "../meta/Head.mjs";
 
 /**
  * Fix the URL of a route
@@ -126,6 +127,9 @@ export const routerState = microStore({
  * @type {typeof import("./types.d.ts").setRouterState}
  */
 export const setRouterState = (path, search, params = {}) => {
+  // SSR: each request starts with setRouterState(), so reset head tags
+  // to prevent metadata leaking across requests/routes.
+  if (isServer) resetHeadTags();
   const [pathname, searchPart] = fixRouteUrl(path).split("?");
   routerState.pathname = pathname;
   routerState.searchParams = normalizeSearch(search || searchPart || "");
