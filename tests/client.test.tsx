@@ -2,7 +2,7 @@
 import van, { type ChildDom } from "vanjs-core";
 import { expect, test, describe } from "vite-plus/test";
 import { A } from "@vanjs/router";
-import { styleToString } from "../client/index.mjs";
+import { styleToString } from "@vanjs/client";
 
 describe(`Test client-side JSX`, () => {
   test(`Test regular tags`, async () => {
@@ -82,7 +82,6 @@ describe(`Test client-side JSX`, () => {
   test(`Test fragment`, async () => {
     const Component = () => {
       return (
-        // @ts-expect-error - types don't come to tests
         <>
           <h1>Hi VanJS!</h1>
           <p>This is a paragraph</p>
