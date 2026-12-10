@@ -104,7 +104,6 @@ describe(`Test client-side`, () => {
     expect((updatedTags[1] as HTMLElement).innerText).to.equal("Sample title updated");
     // cover undefined case
     addMeta();
-    // @ts-expect-error - testing page
     removeMeta();
   });
 

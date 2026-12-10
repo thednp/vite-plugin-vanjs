@@ -1,5 +1,6 @@
 // plugin/types.d.ts
 import type { Plugin } from "vite";
+export type * from "../jsx/jsx.d.ts";
 export type * from "../jsx/types.d.ts";
 export type * from "../setup/types.d.ts";
 export type * from "../router/types.d.ts";

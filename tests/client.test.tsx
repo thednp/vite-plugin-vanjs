@@ -21,7 +21,7 @@ describe(`Test client-side JSX`, () => {
       >
         Click Me
       </button>
-    ) as HTMLButtonElement;
+    );
 
     const myDiv = (
       <div
